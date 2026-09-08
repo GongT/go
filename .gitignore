@@ -1,4 +1,3 @@
-.vscode/local-history
 go.sum
 
 /bin
@@ -8,3 +7,7 @@ go.sum
 # *_generate_*.go
 
 .*.go
+**/.*/*
+
+!.vscode/*
+.vscode/local-history
