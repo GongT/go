@@ -6,7 +6,7 @@
 package reflection
 
 import (
-	"github.com/gongt/go/pkg/logger"
+	logger "github.com/gongt/go/pkg/logger"
 )
 
 const _dbg_tag = "gongt:pkg:reflection"

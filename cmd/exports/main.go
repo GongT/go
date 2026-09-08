@@ -11,7 +11,6 @@ import (
 	"github.com/gongt/go/cmd/exports/internal"
 	"github.com/gongt/go/internal/myenv"
 	"github.com/gongt/go/pkg/signals"
-	sourcecode "github.com/gongt/go/pkg/source_code"
 	"github.com/gongt/go/pkg/source_code/codegen"
 )
 
@@ -54,9 +53,6 @@ func main() {
 	if !opts.VerboseMode {
 		log.SetOutput(os.Stderr)
 	}
-
-	pkgName := myenv.Must1(sourcecode.DetectPackageName(env.InputPath().Dir()))
-	bs.SetPackageName(pkgName)
 
 	writer := myenv.Must1(env.NewOutput(env.InputPath(), bs))
 

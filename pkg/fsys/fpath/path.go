@@ -178,15 +178,7 @@ func (p *Path) Base() *File {
 	return NewFile(filepath.Base(p.value))
 }
 
-// 替换文件名 就是 .Dir().Join(suffix)
-func (p *Path) SetBase[T fileLike](suffix T) *Path {
-	suffixStr := ToString(suffix)
-	p.Dir().Join(suffixStr)
-	return p
-}
-
-// deprecated: 改为 [Path.SetBase]
-func (p *Path) SetFilename(suffix string) *Path {
-	p.Dir().Join(suffix)
-	return p
+// 替换文件名
+func (p *Path) SetBase[T FileLike](suffix T) *Path {
+	return p.Dir().Join(ToFile(suffix))
 }

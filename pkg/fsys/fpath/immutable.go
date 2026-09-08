@@ -95,13 +95,13 @@ func (ip *IPath) Base() *File {
 }
 
 // See: [Path.SetBase]
-func (ip *IPath) SetBase[T fileLike](suffix T) *IPath {
+func (ip *IPath) SetBase[T FileLike](suffix T) *IPath {
 	return &IPath{value: ip.value.Clone().SetBase(suffix)}
 }
 
 // deprecated: use SetBase instead
 func (ip *IPath) SetFilename(suffix string) *IPath {
-	return &IPath{value: ip.value.Clone().SetFilename(suffix)}
+	return &IPath{value: ip.value.Clone().SetBase(suffix)}
 }
 
 // See: [Path.Realpath]

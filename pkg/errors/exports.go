@@ -6,75 +6,75 @@
 package errors
 
 import (
-	"iter"
+	pkg1 "iter"
 
-	"github.com/gongt/go/pkg/errors/internal"
-	"github.com/gongt/go/pkg/errors/internal/iterator"
+	pkg0 "github.com/gongt/go/pkg/errors/internal"
+	pkg2 "github.com/gongt/go/pkg/errors/internal/iterator"
 )
 
 // - ./pkg/errors/internal/ifaces.go
 
-type StackTrace = internal.StackTrace
-type UnJoin = internal.UnJoin
+type StackTrace = pkg0.StackTrace
+type UnJoin = pkg0.UnJoin
 
 func IsJoined(arg1 error) bool {
-	return internal.IsJoined(arg1)
+	return pkg0.IsJoined(arg1)
 }
 
-type UnWrap = internal.UnWrap
-type Detailer = internal.Detailer
-type MessageOverrider = internal.MessageOverrider
-type DetailerWriter = internal.DetailerWriter
-type AlsoBe = internal.AlsoBe
+type UnWrap = pkg0.UnWrap
+type Detailer = pkg0.Detailer
+type MessageOverrider = pkg0.MessageOverrider
+type DetailerWriter = pkg0.DetailerWriter
+type AlsoBe = pkg0.AlsoBe
 
 // - ./pkg/errors/internal/iterator/helper.go
 
-// No exported symbols
+// 没有公开符号
 
 // - ./pkg/errors/internal/iterator/iterator.go
 
 // [底层操作] 循环遍历一个错误的Wrap()链
 //   - 遇到Join()时: 继续递归它的第一个错误
-func IterWrapChain(arg1 error) iter.Seq[error] {
-	return iterator.IterWrapChain(arg1)
+func IterWrapChain(arg1 error) pkg1.Seq[error] {
+	return pkg2.IterWrapChain(arg1)
 }
 
 // [底层操作] 循环遍历一个错误的reason链
-func IterReasonChain(arg1 error) iter.Seq[error] {
-	return iterator.IterReasonChain(arg1)
+func IterReasonChain(arg1 error) pkg1.Seq[error] {
+	return pkg2.IterReasonChain(arg1)
 }
 
 // [底层操作] 循环遍历一个错误的Wrap()、Join()链，
 //   - 第二个yield值为Join()层级
-func IterWrapTree(arg1 error) iter.Seq2[error, uint] {
-	return iterator.IterWrapTree(arg1)
+func IterWrapTree(arg1 error) pkg1.Seq2[error, uint] {
+	return pkg2.IterWrapTree(arg1)
 }
 
 // [底层操作] 遍历 Wrap()、Join() 链，并在发现附加数据时yield
-func IterEveryDetail(arg1 error) iter.Seq[map[string]any] {
-	return iterator.IterEveryDetail(arg1)
+func IterEveryDetail(arg1 error) pkg1.Seq[map[string]any] {
+	return pkg2.IterEveryDetail(arg1)
 }
 
 // - ./pkg/errors/internal/tools/detail.go
 
-// No exported symbols
+// 没有公开符号
 
 // - ./pkg/errors/internal/types/base.go
 
-// No exported symbols
+// 没有公开符号
 
 // - ./pkg/errors/internal/types/generic.go
 
-// No exported symbols
+// 没有公开符号
 
 // - ./pkg/errors/internal/types/join.go
 
-// No exported symbols
+// 没有公开符号
 
 // - ./pkg/errors/internal/types/template.go
 
-// No exported symbols
+// 没有公开符号
 
 // - ./pkg/errors/internal/types/wrap.go
 
-// No exported symbols
+// 没有公开符号

@@ -1,4 +1,4 @@
-package writer
+package go_buffer
 
 import (
 	"bytes"
@@ -8,14 +8,12 @@ import (
 	"go/token"
 	"go/types"
 	"log"
-	"path/filepath"
 	"strings"
 
 	"github.com/gongt/go/pkg/errors"
 	"github.com/gongt/go/pkg/interfaces"
 	"github.com/gongt/go/pkg/source_code/stl"
 	CSI "github.com/gongt/go/pkg/strings/csi"
-	"github.com/gongt/go/pkg/strings/strtools"
 	writercache "github.com/gongt/go/pkg/strings/writer_cache"
 )
 
@@ -36,9 +34,15 @@ type goFileBuffer struct {
 	packagePath string
 
 	// 路径 -> 别名映射
+
 	imports map[string]string
 	exports map[string]any
 
+	// NamePackage 用于自定义包名生成策略，
+	// 每一个不重复的路径只调用一次，随后会缓存结果
+	//
+	// - 提供三个预定义方法: [OriginalName]、[IndexName]、[HashName]
+	// 不同路径返回相同时，会自动在别名后加数字以避免冲突
 	NamePackage func(packageName string, buff GoFileBuffer) string
 }
 
@@ -53,18 +57,6 @@ func NewGoFileBuffer() GoFileBuffer {
 	r.RouteTo(&r.buff, r.invalidateCache)
 
 	return r
-}
-
-func OriginalName(pkgPath string, _ GoFileBuffer) string {
-	return filepath.Base(pkgPath)
-}
-
-func IndexName(pkgPath string, buff GoFileBuffer) string {
-	return fmt.Sprintf("pkg%d", len(buff.imports))
-}
-
-func HashName(pkgPath string, _ GoFileBuffer) string {
-	return strtools.TinyHash(pkgPath)
 }
 
 // AddImport 添加一个导入包，返回该包的别名，可能返回空字符串
@@ -94,6 +86,7 @@ func (c GoFileBuffer) AddImport(pkgPath string) string {
 	return alias
 }
 
+// QualifyTypeName 返回一个类型名，可用于当前文件中
 func (c GoFileBuffer) QualifyTypeName(pkgPath string, typeName string) string {
 	alias := c.AddImport(pkgPath)
 	if alias == "" {
@@ -102,6 +95,7 @@ func (c GoFileBuffer) QualifyTypeName(pkgPath string, typeName string) string {
 	return fmt.Sprintf("%s.%s", alias, typeName)
 }
 
+// Qualifier 用于[types.TypeString]回调
 func (c GoFileBuffer) Qualifier(pkg *types.Package) string {
 	return c.AddImport(pkg.Path())
 }
@@ -125,11 +119,17 @@ func (c GoFileBuffer) Heading() interfaces.ModernWriter {
 
 // SetPackageName 设置Go文件的包名，不设置会出错
 func (c GoFileBuffer) SetPackageName(packageName string) {
+	if packageName == "" {
+		panic(errors.NewAnonymous("packageName 不能为空"))
+	}
 	c.packageName = packageName
 }
 
 // SetPackagePath 设置Go文件的包路径，设置后AddImport此包返回空字符串
 func (c GoFileBuffer) SetPackagePath(packagePath string) {
+	if packagePath == "" {
+		panic(errors.NewAnonymous("packagePath 不能为空"))
+	}
 	c.packagePath = packagePath
 }
 
@@ -166,7 +166,7 @@ func (c GoFileBuffer) composit() string {
 
 	// package
 	if c.packageName == "" {
-		panic("没有设置 packageName")
+		panic(errors.NewAnonymous("没有设置 packageName"))
 	}
 	buff.WriteString("package ")
 	buff.WriteString(c.packageName)
@@ -178,10 +178,13 @@ func (c GoFileBuffer) composit() string {
 	fmtImportLine := func(pkgPath string) {
 		alias := c.imports[pkgPath]
 		buff.WriteByte('\t')
-		if filepath.Base(pkgPath) != alias {
-			buff.WriteString(alias)
-			buff.WriteByte(' ')
-		}
+
+		// 问题: 有的包名和他所在的目录名不一致，go并不严格禁止这种情况，因此这里无条件写入别名
+		// 如果两者相同则格式化时似乎能自动去掉，不过无论如何都不影响逻辑
+		// if filepath.Base(pkgPath) != alias {
+		buff.WriteString(alias)
+		buff.WriteByte(' ')
+		// }
 		buff.WriteByte('"')
 		buff.WriteString(pkgPath)
 		buff.WriteString("\"\n")

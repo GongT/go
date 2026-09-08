@@ -1,4 +1,4 @@
-package sourcecode
+package go_mod
 
 import (
 	"testing"
@@ -22,5 +22,5 @@ func TestGoModFile(t *testing.T) {
 
 	meLoc, err := mod.CalculateImportPath(me)
 	errfmt.NoError(t, err)
-	assert.Equal(t, "github.com/gongt/go/pkg/source_code", meLoc)
+	assert.Equal(t, "github.com/gongt/go/pkg/source_code/internal/go_mod", meLoc)
 }

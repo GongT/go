@@ -7,20 +7,23 @@ import (
 	"github.com/gongt/go/pkg/fsys/fpath/internal"
 )
 
+// PathLikeRo 只读绝对路径，极少使用
 type PathLikeRo interface {
 	*IPath | IPath | ~string
 }
 
+// PathLike 表达一个绝对路径
 type PathLike interface {
 	*Path | Path | PathLikeRo
 }
 
-type fileLike interface {
+// 不含路径的文件名
+type FileLike interface {
 	*File | File | ~string
 }
 
 type pathOrFileLike interface {
-	fileLike | PathLike
+	FileLike | PathLike
 }
 
 func ToString[T pathOrFileLike](input T) (r string) {
@@ -85,6 +88,19 @@ func ToImmutable[T pathOrFileLike](input T) *IPath {
 		return INew(v)
 	default:
 		panic(PathErr.New("传入的类型必须是 *Path 或 *IPath 或 string"))
+	}
+}
+
+func ToFile[T FileLike](input T) *File {
+	switch v := any(input).(type) {
+	case *File:
+		return v
+	case File:
+		return &v
+	case string:
+		return NewFile(v)
+	default:
+		panic(PathErr.New("传入的类型必须是 *File 或 string"))
 	}
 }
 

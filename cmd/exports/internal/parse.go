@@ -17,27 +17,30 @@ import (
 )
 
 func ParseFiles(env codegen.GeneratorEnvironment, dirPath *fpath.IPath) (sourcecode.GoFileBuffer, error) {
-	rdr := sourcecode.NewPackageReader()
+	rdr, err := sourcecode.NewPackageReader(dirPath)
+	if err != nil {
+		return nil, err
+	}
 	rdr.Recursive = true
 
-	infoMap, err := rdr.ReadFilesType(dirPath.Raw())
+	infoMap, err := rdr.ReadFilesType()
 	if err != nil {
 		return nil, err
 	}
 
 	fsb := sourcecode.NewGoFileBuffer()
-	fsb.NamePackage = sourcecode.OriginalName
+	fsb.NamePackage = sourcecode.IndexName
 
 	for _, content := range iterator.SortedMap(infoMap) {
 		if len(content.Decls) == 0 {
-			log.Printf("No declarations found in file: %s", content.Filename)
+			log.Printf("文件中没有任何声明语句: %s", content.Filename)
 			continue
 		}
 		fmt.Fprintf(fsb, "// - %s\n\n", fpath.MustRelative(content.Filename, env.WorkspaceRoot()))
 		cnt := ParseFile(fsb, content)
 
 		if cnt == 0 {
-			fsb.WriteString("// No exported symbols\n")
+			fsb.WriteString("// 没有公开符号\n")
 		}
 
 		fsb.WriteString("\n\n")

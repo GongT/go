@@ -1,4 +1,4 @@
-package reader
+package ast_reader
 
 import (
 	"go/types"

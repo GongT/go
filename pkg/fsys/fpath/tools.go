@@ -15,26 +15,27 @@ func Clean[T PathLike](p T) *Path {
 // 判断what是否在container目录下
 //   - 虽然what支持相对路径，但最好不要这样，因为基于container而非cwd，后续的路径操作可能会产生意外结果
 //   - container必须是绝对路径
-func IsLocal[T1 PathLike, T2 PathLike](what_a T1, container_a T2) bool {
-	container := toStringAssertAbs(container_a)
-	what := toStringMustAbs(what_a, container)
+//   - 相同路径也会返回true
+func IsLocal[T1 PathLike, T2 PathLike](what T1, container T2) bool {
+	p_container := toStringAssertAbs(container)
+	p_what := toStringMustAbs(what, p_container)
 
-	if !filepath.IsAbs(what) {
-		what = filepath.Join(container, what)
+	if !filepath.IsAbs(p_what) {
+		p_what = filepath.Join(p_container, p_what)
 	} else {
-		what = filepath.Clean(what)
+		p_what = filepath.Clean(p_what)
 	}
 
 	if myenv.IsWindows {
-		what = strings.ToLower(what)
-		container = strings.ToLower(container)
+		p_what = strings.ToLower(p_what)
+		p_container = strings.ToLower(p_container)
 	}
 
-	if what == container {
+	if p_what == p_container {
 		return true
 	}
 
-	return strings.HasPrefix(what, container+"/")
+	return strings.HasPrefix(p_what, p_container+"/")
 }
 
 // 将what相对于container的路径返回

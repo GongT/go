@@ -56,6 +56,8 @@ func TestPrivate(arg1 *pkg0.privateType, arg2 pkg0.PublicType) error {
 
 // - ./assets/exports/internal/imported/type.go
 
+// 没有公开符号
+
 // - ./assets/exports/internal/input.go
 
 type GenericType2[T comparable] = pkg0.GenericType2[T]

@@ -6,7 +6,6 @@ import (
 
 	"github.com/gongt/go/internal/myenv"
 	"github.com/gongt/go/pkg/signals"
-	sourcecode "github.com/gongt/go/pkg/source_code"
 	"github.com/gongt/go/pkg/source_code/codegen"
 )
 
@@ -21,13 +20,11 @@ func main() {
 
 	fmt.Println("Output file:", output_file)
 
-	buff := sourcecode.NewGoFileBuffer()
-	writer := myenv.Must1(env.NewOutput(output_file, buff))
-
-	myenv.Must(writer.LearnPackageName())
+	writer, buff := myenv.Must2(env.NewGoOutput(output_file))
 
 	myenv.NotImplemented()
 
+	buff.WriteString("to be impl")
 	myenv.Must(writer.WriteFile())
 
 	signals.AppQuit.Set(0)

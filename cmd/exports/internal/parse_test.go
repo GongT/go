@@ -16,9 +16,9 @@ import (
 func Test_ParseFiles(t *testing.T) {
 	myenv.RedirectDebugTesting(t)
 
-	me, _ := myenv.CurrentFileLine()
+	me := myenv.TestingAssetsDir()
 
-	f := fpath.New(me).Join("../../../../assets/exports/internal")
+	f := fpath.New(me).Join("exports/internal")
 	errfmt.NoError(t, f.RealpathExisting())
 	log.Printf("输入: %s", f.Raw())
 

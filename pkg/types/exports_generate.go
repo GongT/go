@@ -6,44 +6,44 @@
 package types
 
 import (
-	"github.com/gongt/go/pkg/types/internal/collection"
-	"github.com/gongt/go/pkg/types/internal/config_loader"
-	"github.com/gongt/go/pkg/types/internal/sets"
-	"github.com/gongt/go/pkg/types/internal/slices"
+	pkg0 "github.com/gongt/go/pkg/types/internal/collection"
+	pkg1 "github.com/gongt/go/pkg/types/internal/config_loader"
+	pkg2 "github.com/gongt/go/pkg/types/internal/sets"
+	pkg3 "github.com/gongt/go/pkg/types/internal/slices"
 )
 
 // - ./pkg/types/internal/collection/collection.go
 
 // Collection 任意类型指针的可重复的集合
-type Collection[T comparable] = collection.Collection[T]
-type RemoveFunc = collection.RemoveFunc
+type Collection[T comparable] = pkg0.Collection[T]
+type RemoveFunc = pkg0.RemoveFunc
 
 // SharedCollection 线程安全的 [Collection]
-type SharedCollection[T comparable] = collection.SharedCollection[T]
+type SharedCollection[T comparable] = pkg0.SharedCollection[T]
 
 // - ./pkg/types/internal/config_loader/config_regexp.go
 
 // Regexp 是一个包装了 regexp.Regexp 的结构体，用于从配置文件中读取
-type Regexp = config_loader.Regexp
+type Regexp = pkg1.Regexp
 
 // - ./pkg/types/internal/sets/array_set.go
 
 // Set 集合的数组简易实现，适合只有几个元素的情况
-type Set[T comparable] = sets.Set[T]
+type Set[T comparable] = pkg2.Set[T]
 
 // SharedSet 线程安全的 [Set]
-type SharedSet[T comparable] = sets.SharedSet[T]
+type SharedSet[T comparable] = pkg2.SharedSet[T]
 
 // - ./pkg/types/internal/slices/filter.go
 
 // MapOf 生成一个map，key为keys中的元素，value为value
 func MapOf[K comparable, V any](arg1 []K, arg2 V) map[K]V {
-	return slices.MapOf(arg1, arg2)
+	return pkg3.MapOf(arg1, arg2)
 }
 
 // EmptyMapOf 生成一个map，key为keys中的元素，value为struct{}{}
 func EmptyMapOf[K comparable](arg1 []K) map[K]struct{} {
-	return slices.EmptyMapOf(arg1)
+	return pkg3.EmptyMapOf(arg1)
 }
 
 // IntersectInplace 将a中不存在于b的元素移除，即a和b的交集
@@ -52,5 +52,5 @@ func EmptyMapOf[K comparable](arg1 []K) map[K]struct{} {
 //
 // 重复元素会被移除
 func IntersectInplace[T comparable](arg1 *[]T, arg2 []T) {
-	slices.IntersectInplace(arg1, arg2)
+	pkg3.IntersectInplace(arg1, arg2)
 }

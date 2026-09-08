@@ -3,6 +3,7 @@ package myenv
 import (
 	"io"
 	"log"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -34,4 +35,21 @@ type Tester struct {
 func (tester *Tester) Must[T any](value T, err error) T {
 	require.NoError(tester.TB, err)
 	return value
+}
+
+var rememberedTestingAssetsDir string
+
+func TestingAssetsDir() string {
+	if rememberedTestingAssetsDir != "" {
+		return rememberedTestingAssetsDir
+	}
+
+	if !testing.Testing() {
+		panic("TestingAssetsDir仅用于go test测试")
+	}
+
+	me, _ := CurrentFileLine()
+
+	rememberedTestingAssetsDir = filepath.Join(filepath.Dir(me), "../../assets")
+	return rememberedTestingAssetsDir
 }

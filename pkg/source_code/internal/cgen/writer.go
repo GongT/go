@@ -10,8 +10,7 @@ import (
 	"github.com/gongt/go/pkg/errors"
 	"github.com/gongt/go/pkg/fsys/fpath"
 	"github.com/gongt/go/pkg/interfaces"
-	sourcecode "github.com/gongt/go/pkg/source_code"
-	"github.com/gongt/go/pkg/source_code/internal/writer"
+	"github.com/gongt/go/pkg/source_code/internal/go_buffer"
 	"github.com/gongt/go/pkg/terminal"
 )
 
@@ -39,21 +38,8 @@ func NewTextWriter[T fpath.PathLike](path T, magicBytes []byte, content interfac
 }
 
 func (w *SafeTextWriter) IsGoFile() bool {
-	_, ok := w.content.(writer.GoFileBuffer)
+	_, ok := w.content.(go_buffer.GoFileBuffer)
 	return ok
-}
-
-func (w *SafeTextWriter) LearnPackageName() error {
-	if buff, ok := w.content.(writer.GoFileBuffer); ok {
-		pkgName, err := sourcecode.DetectPackageNameExcept(w.path.Dir(), w.path.Base().Name)
-		if err != nil {
-			return err
-		}
-		buff.SetPackageName(pkgName)
-	} else {
-		return errors.NewAnonymous("内容不是Go文件缓冲区")
-	}
-	return nil
 }
 
 func (w *SafeTextWriter) Path() string {

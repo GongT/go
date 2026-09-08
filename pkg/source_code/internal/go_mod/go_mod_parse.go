@@ -1,4 +1,4 @@
-package sourcecode
+package go_mod
 
 import (
 	"os"
@@ -28,9 +28,10 @@ func FindGoMod[T fpath.PathLike](fromPath T) (*GoModFile, error) {
 	return OpenGoMod(found), nil
 }
 
-func OpenGoMod[T fpath.PathLike](filePath T) *GoModFile {
+// OpenGoMod 打开指定路径的 go.mod 文件并返回 GoModFile 实例。
+func OpenGoMod[T fpath.PathLike](goModFile T) *GoModFile {
 	return &GoModFile{
-		Path: *fpath.ToImmutable(filePath),
+		Path: *fpath.ToImmutable(goModFile),
 	}
 }
 
@@ -51,6 +52,7 @@ func (g *GoModFile) LoadFile() error {
 	return nil
 }
 
+// GetModuleName 返回 go.mod 文件中定义的模块名
 func (g *GoModFile) GetModuleName() (string, error) {
 	if g.moduleName == "" {
 		if err := g.LoadFile(); err != nil {
@@ -65,7 +67,9 @@ func (g *GoModFile) GetModuleName() (string, error) {
 	return g.moduleName, nil
 }
 
-// 给定一个文件路径，计算它的绝对导入路径（import path）
+// 给定一个go文件路径，计算它的绝对导入路径（import path）
+//
+// 也可以传入父目录本身
 func (g *GoModFile) CalculateImportPath[T fpath.PathLike](filePath T) (string, error) {
 	relativePath, err := fpath.ToRelative(filePath, g.Dir())
 	if err != nil {
@@ -85,7 +89,9 @@ func (g *GoModFile) CalculateImportPath[T fpath.PathLike](filePath T) (string, e
 	}
 
 	// 去掉文件名部分，删掉relativePath开头的"./"
-	relativePath = filepath.Dir(relativePath)
+	if strings.HasSuffix(relativePath, ".go") {
+		relativePath = filepath.Dir(relativePath)
+	}
 
 	return moduleName + "/" + relativePath, nil
 }

@@ -1,69 +1,31 @@
-package sourcecode
+package package_reader
 
 import (
 	"go/ast"
 	"go/parser"
 	"go/token"
 	"log"
-	"os"
-	"path/filepath"
 	"sync"
 
 	"github.com/goforj/godump"
 	"github.com/gongt/go/pkg/errors"
-	"github.com/gongt/go/pkg/source_code/internal/reader"
+	"github.com/gongt/go/pkg/fsys/fpath"
+	"github.com/gongt/go/pkg/source_code/internal/ast_reader"
+	"github.com/gongt/go/pkg/source_code/internal/shared"
 	"golang.org/x/tools/go/packages"
 )
 
-type Mode = parser.Mode
-type FileInfo = reader.FileInfo
-type PackageInfo = reader.PackageInfo
-
-type PackageReader struct {
-	Mode              parser.Mode
-	Recursive         bool
-	Testing           bool
-	BuildFlags        []string
-	IgnoreSyntaxError bool // 是否忽略语法错误，默认false
-}
-
-func NewPackageReader() *PackageReader {
-	return &PackageReader{
-		Mode:       parser.SkipObjectResolution + parser.ParseComments,
-		Recursive:  true,
-		Testing:    false,
-		BuildFlags: nil,
-	}
-}
-
 // 获取一个目录的模块名，如果没有源码，则返回（处理过的）文件夹名
-func (p *PackageReader) GetModuleName(dir string) (string, error) {
+func (p *PackageReader) GetPackageName() (string, error) {
 	mode := packages.NeedName
-	pkgs, _, err := p.callLoad(dir, mode)
+	pkgs, _, err := p.callAstLoad(mode)
 	if err != nil {
 		return "", err
 	}
 	for _, pkg := range pkgs {
 		return pkg.Name, nil
 	}
-	return normalize(filepath.Base(dir)), nil
-}
-
-// GetPackageName 从文件中读出 “package xxx” 语句
-//
-// 如果文件不存在，返回错误。
-// 如果有语法错误等问题导致无法解析，返回空字符串而非错误。
-func (p *PackageReader) GetPackageName(filePath string) (string, error) {
-	fSet := token.NewFileSet()
-	buff, err := os.ReadFile(filePath)
-	if err != nil {
-		return "", errors.Extend(err, "无法读取文件").WithDetails("path", filePath)
-	}
-	astFile, _ := parser.ParseFile(fSet, filePath, buff, parser.PackageClauseOnly)
-	if astFile == nil || astFile.Name == nil {
-		return "", nil
-	}
-	return astFile.Name.Name, nil
+	return shared.NormalizePackageName(p.dir.Base().Name), nil
 }
 
 // ReadFile 读取一个文件，这不需要packages包，也不做test等判断，除了mode以外的参数无效
@@ -77,19 +39,19 @@ func (p *PackageReader) ParseFileAst(filePath string) (*ast.File, error) {
 }
 
 // ReadFiles 读取一个目录下的所有go文件，返回文件信息，只有ast
-func (p *PackageReader) ReadFilesAst(dir string) (map[string]FileInfo, error) {
+func (p *PackageReader) ReadFilesAst(dir string) (map[string]ast_reader.FileInfo, error) {
 	mode := packages.LoadFiles | packages.NeedSyntax
-	_, files, err := p.callLoad(dir, mode)
+	_, files, err := p.callAstLoad(mode)
 	return files, err
 }
 
 // ReadFiles 读取一个目录下的所有go文件，返回文件信息，包括类型
-func (p *PackageReader) ReadFilesType(dir string) (map[string]FileInfo, error) {
-	_, files, err := p.callLoad(dir, packages.LoadSyntax)
+func (p *PackageReader) ReadFilesType() (map[string]ast_reader.FileInfo, error) {
+	_, files, err := p.callAstLoad(packages.LoadSyntax)
 	return files, err
 }
 
-func (p *PackageReader) callLoad(dir string, mode packages.LoadMode) ([]*packages.Package, map[string]FileInfo, error) {
+func (p *PackageReader) callAstLoad(mode packages.LoadMode) ([]*packages.Package, map[string]ast_reader.FileInfo, error) {
 	if p.Testing {
 		mode |= packages.NeedForTest
 	}
@@ -99,12 +61,17 @@ func (p *PackageReader) callLoad(dir string, mode packages.LoadMode) ([]*package
 	fset := token.NewFileSet()
 	cfg := &packages.Config{
 		Mode:       mode,
-		Dir:        dir,
+		Dir:        p.dir.Raw(),
 		BuildFlags: p.BuildFlags,
 		Fset:       fset,
+		Tests:      p.Testing,
 		ParseFile: func(fset *token.FileSet, filename string, src []byte) (*ast.File, error) {
 			mu.Lock()
 			defer mu.Unlock()
+
+			if p.IgnoreFile != nil && p.IgnoreFile(*fpath.ToImmutable(filename)) {
+				return nil, nil
+			}
 
 			contentMap[filename] = src
 			ast, err := parser.ParseFile(fset, filename, src, p.Mode)
@@ -124,10 +91,10 @@ func (p *PackageReader) callLoad(dir string, mode packages.LoadMode) ([]*package
 
 	pkgs, err := packages.Load(cfg, filter)
 	if err != nil {
-		return nil, nil, errors.Extend(err, "包解析失败").WithDetails("dir", dir)
+		return nil, nil, errors.Extend(err, "包解析失败").WithDetails("dir", p.dir)
 	}
 
-	result := make(map[string]FileInfo)
+	result := make(map[string]ast_reader.FileInfo)
 	for pkg := range packages.Postorder(pkgs) {
 		if len(pkg.Errors) > 0 {
 			log.Printf("包%s解析失败:\n", pkg.ID)
@@ -141,7 +108,7 @@ func (p *PackageReader) callLoad(dir string, mode packages.LoadMode) ([]*package
 			}
 		}
 
-		pkgRead := reader.NewPackageInfo(pkg)
+		pkgRead := ast_reader.NewPackageInfo(pkg)
 
 		for _, ast := range pkg.Syntax {
 			path := fset.Position(ast.FileStart).Filename
@@ -156,7 +123,7 @@ func (p *PackageReader) callLoad(dir string, mode packages.LoadMode) ([]*package
 				log.Printf("文件%s没有对应的内容\n", path)
 			}
 
-			result[path] = reader.NewFileInfo(ast, fset, path, content, pkgRead)
+			result[path] = ast_reader.NewFileInfo(ast, fset, path, content, pkgRead)
 		}
 	}
 

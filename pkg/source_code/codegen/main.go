@@ -10,9 +10,10 @@ import (
 	"github.com/gongt/go/pkg/fsys"
 	"github.com/gongt/go/pkg/fsys/fpath"
 	"github.com/gongt/go/pkg/interfaces"
-	sourcecode "github.com/gongt/go/pkg/source_code"
 	"github.com/gongt/go/pkg/source_code/internal/cgen"
-	"github.com/gongt/go/pkg/source_code/internal/writer"
+	"github.com/gongt/go/pkg/source_code/internal/go_buffer"
+	"github.com/gongt/go/pkg/source_code/internal/go_mod"
+	"github.com/gongt/go/pkg/source_code/internal/package_reader"
 	"github.com/gongt/go/pkg/types"
 	"github.com/jessevdk/go-flags"
 )
@@ -34,7 +35,8 @@ type generatorEnvironment struct {
 
 	GeneratorFullName string // 工具执行方式，例如 "github.com/gongt/go/cmd/exports"
 	magicBytes        []byte // GUID
-	goMod             *sourcecode.GoModFile
+	goMod             *go_mod.GoModFile
+	inputReader       *package_reader.PackageReader
 }
 
 var CurrentGenerator GeneratorEnvironment
@@ -60,7 +62,7 @@ func TestingEnvironment(t *testing.T) GeneratorEnvironment {
 
 	var err error
 
-	ret.goMod, err = sourcecode.FindGoMod(cwd)
+	ret.goMod, err = go_mod.FindGoMod(cwd)
 	if err != nil {
 		panic(errors.Extend(err, "无法找到go.mod文件"))
 	}
@@ -100,7 +102,7 @@ func CreateEnvironment(myName string, magic string) (GeneratorEnvironment, error
 	}
 	ret.InputFile = inFile
 
-	ret.goMod, err = sourcecode.FindGoMod(ret.InputFile)
+	ret.goMod, err = go_mod.FindGoMod(ret.InputFile)
 	if err != nil {
 		return nil, errors.Extend(err, "无法找到go.mod文件")
 	}
@@ -143,7 +145,14 @@ func (env GeneratorEnvironment) ParseArgs(output any) error {
 	return nil
 }
 
+func (env *generatorEnvironment) NewGoOutput[T fpath.PathLike](ipath T) (r *cgen.SafeTextWriter, goBuffer go_buffer.GoFileBuffer, err error) {
+	goBuffer = go_buffer.NewGoFileBuffer()
+	r, err = env.NewOutput(ipath, goBuffer)
+	return
+}
+
 func (env *generatorEnvironment) NewOutput[T fpath.PathLike](ipath T, content interfaces.ToBytes) (*cgen.SafeTextWriter, error) {
+	var errs []error
 	path := fpath.ToImmutable(ipath)
 
 	if path.IsAbs() {
@@ -156,26 +165,65 @@ func (env *generatorEnvironment) NewOutput[T fpath.PathLike](ipath T, content in
 
 	r := cgen.NewTextWriter(path, env.magicBytes, content)
 
-	if buffer, ok := content.(writer.GoFileBuffer); ok {
+	if buffer, ok := content.(go_buffer.GoFileBuffer); ok {
 		buffer.Heading().WriteString(env.DoNotModify())
+
+		md := env.GoMod()
+		if import_path, err := md.CalculateImportPath(path); err != nil {
+			errs = append(errs, err)
+		} else {
+			buffer.SetPackagePath(import_path)
+		}
+
+		if rdr, err := env.CreateAstReader(path.Dir()); err != nil {
+			errs = append(errs, err)
+		} else {
+			rdr.IgnoreFile = func(fullPath fpath.IPath) bool {
+				return fullPath.Base().Name == path.Base().Name
+			}
+
+			if name, err := rdr.DetectPackageName(); err != nil {
+				errs = append(errs, err)
+			} else {
+				buffer.SetPackageName(name)
+			}
+		}
 	}
 
 	if err := r.Prepare(); err != nil {
 		return nil, errors.Extend(err, "无法准备输出文件").WithDetails("path", r.Path())
 	}
 
-	return r, nil
+	return r, errors.Join(errs...)
+}
+
+func (env GeneratorEnvironment) CreateAstReader[T fpath.PathLike](dirPath T) (*package_reader.PackageReader, error) {
+	iDir := fpath.ToImmutable(dirPath)
+	is_input_dir := fpath.IsEquals(iDir, env.InputFile.Dir())
+
+	if is_input_dir && env.inputReader != nil {
+		return env.inputReader, nil
+	}
+
+	rdr, err := package_reader.NewPackageReader(iDir)
+	if rdr != nil {
+		package_reader.ReuseGoMod(rdr, env.GoMod())
+		if is_input_dir {
+			env.inputReader = rdr
+		}
+	}
+	return rdr, err
 }
 
 func (env GeneratorEnvironment) DoNotModify() string {
 	return cgen.CreateSafeGuardComment(env.magicBytes, env.GeneratorFullName)
 }
 
-func (env GeneratorEnvironment) GoMod() *sourcecode.GoModFile {
+func (env GeneratorEnvironment) GoMod() *go_mod.GoModFile {
 	if env.goMod != nil {
 		return env.goMod
 	}
-	modFile := sourcecode.OpenGoMod(env.workspaceRoot.Join("go.mod"))
+	modFile := go_mod.OpenGoMod(env.workspaceRoot.Join("go.mod"))
 	env.goMod = modFile
 	return modFile
 }

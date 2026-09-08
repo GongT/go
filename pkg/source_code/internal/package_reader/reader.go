@@ -1,0 +1,87 @@
+package package_reader
+
+import (
+	"go/parser"
+	"log"
+	"os"
+
+	"github.com/gongt/go/pkg/errors"
+	"github.com/gongt/go/pkg/fsys/fpath"
+	"github.com/gongt/go/pkg/source_code/internal/go_mod"
+)
+
+type PackageReader struct {
+	dir     fpath.IPath
+	modFile *go_mod.GoModFile
+
+	// Mode 表示解析单个Go文件时使用的解析模式。
+	Mode parser.Mode
+	// IgnoreSyntaxError 表示是否忽略语法错误，默认false。
+	IgnoreSyntaxError bool
+
+	/* 过滤参数 */
+
+	// Recursive 表示是否递归读取子目录中的Go文件。
+	Recursive bool
+	// Testing 表示是否在测试模式下读取包，通常会影响对_test.go 文件的处理。
+	Testing bool
+	// BuildFlags 表示构建时使用的tag标志。
+	BuildFlags []string
+	// IgnoreFile 可设置一个回调，返回 true 表示额外忽略该文件
+	IgnoreFile func(fullPath fpath.IPath) bool
+}
+
+func NewPackageReader[T fpath.PathLike](dirPath T) (*PackageReader, error) {
+	d := fpath.ToImmutable(dirPath)
+	s, err := os.Stat(d.Raw())
+	if err == nil {
+		if !s.IsDir() {
+			log.Println("NewPackageReader: 提供的路径不是目录，使用其父目录")
+			d = d.Dir()
+		}
+	} else if errors.Is(err, os.ErrNotExist) {
+		err = nil // is ok
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	r := &PackageReader{
+		dir: *d,
+
+		Mode: parser.ParseComments | parser.DeclarationErrors | parser.SkipObjectResolution,
+	}
+	return r, nil
+}
+
+func ReuseGoMod(r *PackageReader, modFile *go_mod.GoModFile) {
+	r.modFile = modFile
+}
+
+// Module 返回当前包所在的Go模块的GoModFile
+func (r *PackageReader) Module() (*go_mod.GoModFile, error) {
+	if r.modFile == nil {
+		var err error
+		r.modFile, err = go_mod.FindGoMod(&r.dir)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return r.modFile, nil
+}
+
+func (r *PackageReader) Parent() (*PackageReader, error) {
+	parentDir := r.dir.Dir()
+	if m, err := r.Module(); err != nil {
+		return nil, err
+	} else {
+		if !fpath.IsLocal(parentDir, m.Dir()) {
+			return nil, errors.NewAnonymous("父目录超出模块根").WithDetails("parentDir", parentDir, "moduleRoot", m.Dir())
+		}
+	}
+	return NewPackageReader(parentDir)
+}
+
+func (r *PackageReader) Child(childDir string) (*PackageReader, error) {
+	return NewPackageReader(r.dir.Join(childDir))
+}

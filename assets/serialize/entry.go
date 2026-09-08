@@ -25,37 +25,3 @@ type SomeType struct {
 	Field2 *pkg2.PublicType2
 	Field3 privateType
 }
-
-type TypeTest struct {
-	typeInt   int
-	typeInt8  int8
-	typeInt16 int16
-	typeInt32 int32
-	typeInt64 int64
-
-	typeBool   bool
-	typeByte   byte
-	typeUint   uint
-	typeUint8  uint8
-	typeUint16 uint16
-	typeUint32 uint32
-	typeUint64 uint64
-
-	typeFloat32 float32
-	typeFloat64 float64
-
-	typeComplex64  complex64
-	typeComplex128 complex128
-
-	typeArray []int
-	typeMap   map[string]int
-
-	typeVArray []ChildType
-	typeVMap   map[ChildType]ChildType
-
-	typeString string
-	typeBytes  []byte
-
-	typeFunc    func(value int) string
-	typeChannel <-chan int
-}

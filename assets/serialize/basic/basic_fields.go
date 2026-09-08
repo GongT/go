@@ -1,0 +1,35 @@
+package basic
+
+type BasicTypes struct {
+	intField   int
+	int8Field  int8
+	int16Field int16
+	int32Field int32
+	int64Field int64
+
+	uintField   uint
+	uint8Field  uint8
+	uint16Field uint16
+	uint32Field uint32
+	uint64Field uint64
+
+	float32Field float32
+	float64Field float64
+
+	complex64Field  complex64
+	complex128Field complex128
+
+	boolField   bool
+	stringField string
+
+	sliceField []int
+	bytesField []byte
+
+	mapField1 map[int]string
+	mapField2 map[int]struct{}
+
+	emptyField struct{}
+
+	funcField func(int) string
+	chanField <-chan int
+}

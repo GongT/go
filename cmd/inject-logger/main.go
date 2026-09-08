@@ -8,7 +8,6 @@ import (
 	"github.com/gongt/go/pkg/fsys"
 	"github.com/gongt/go/pkg/fsys/fpath"
 	"github.com/gongt/go/pkg/signals"
-	sourcecode "github.com/gongt/go/pkg/source_code"
 	"github.com/gongt/go/pkg/source_code/codegen"
 )
 
@@ -29,12 +28,8 @@ func main() {
 	myenv.Must(env.NoMoreArgs())
 
 	outputDir := env.InputPath().Dir()
-	outputBuffer := sourcecode.NewGoFileBuffer()
 
-	fileWriter := myenv.Must1(env.NewOutput(env.InputPath(), outputBuffer))
-
-	pkgName := myenv.Must1(sourcecode.DetectPackageName(outputDir))
-	outputBuffer.SetPackageName(pkgName)
+	fileWriter, outputBuffer := myenv.Must2(env.NewGoOutput(env.InputPath()))
 
 	var gArgs []string
 	if opts.TagPrefix != "" {
@@ -43,26 +38,23 @@ func main() {
 	codegen.WriteGeneratorComment(outputBuffer.Heading(), env.GeneratorName(), gArgs)
 
 	// 查找父目录，通过package名称组装日志tag
-	ignoreSelf := func(ent string) bool {
-		if sourcecode.SimulateGolangBuild(ent) {
-			return true
-		}
-		if ent == env.InputPath().Base().Name {
+	ignoreSelf := func(fullPath fpath.IPath) bool {
+		if fullPath.Base().Name == env.InputPath().Base().Name {
 			return true
 		}
 		return false
 	}
 	names := []string{}
 	for dir := range fsys.ClimbingPath(outputDir) {
-		var ignore func(string) bool = nil
+		reader := myenv.Must1(env.CreateAstReader(dir))
 		if fpath.IsEquals(dir, outputDir) {
-			ignore = ignoreSelf
+			reader.IgnoreFile = ignoreSelf
 		}
 		if fpath.IsEquals(dir, env.WorkspaceRoot()) {
 			break
 		}
 
-		package_declarations := myenv.Must1(sourcecode.DetectPackageNames(dir.Raw(), ignore))
+		package_declarations := myenv.Must1(reader.DetectPackageNames())
 		names = append([]string{package_declarations[0]}, names...)
 	}
 
