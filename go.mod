@@ -19,6 +19,8 @@ require (
 )
 
 require (
+	github.com/coreos/go-systemd/v22 v22.8.0 // indirect
+	github.com/godbus/dbus/v5 v5.2.4 // indirect
 	github.com/iancoleman/strcase v0.3.0 // indirect
 	github.com/pascaldekloe/name v1.0.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect

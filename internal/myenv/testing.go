@@ -32,6 +32,14 @@ type Tester struct {
 	testing.TB
 }
 
+// Must 检查错误，如果有错误则终止测试。无错误则返回值
+// 示例：
+//
+//	func SomeFunction() (int, error) {
+//		return 42, nil
+//	}
+//	value := tester.Must(SomeFunction())
+//	assert.Equal(t, 123, value)
 func (tester *Tester) Must[T any](value T, err error) T {
 	require.NoError(tester.TB, err)
 	return value

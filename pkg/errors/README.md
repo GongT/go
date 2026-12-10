@@ -53,3 +53,16 @@
 - 大部分**用于读取的**函数式API都是递归的，例如 GetStackTrace、GetDetails 等
 - 对象上的方法则全都是仅读写自身
 - Unjoin是例外，它仅仅简单对err对象调用Unwrap
+
+#### 模板错误与errors.Is
+
+模板错误对象在使用`errors.Is`判断时会被识别为其模板类型。例如:
+
+```go
+FailedDoError := errors.NewTemplate("failed to do %s")
+err := errors.NewInstance(FailedDoError, "something")
+// 或者 err := FailedDoError.New("something")
+if errors.Is(err, FailedDoError) {
+    fmt.Println("err is instance of FailedDoError")
+}
+```

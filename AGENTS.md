@@ -1,6 +1,6 @@
 # Project Instruction
 
-This repository is a Go library project, with a few CLI tools.
+This repository is my Go monorepo project, contains multiple Go packages and CLI tools.
 
 ## Scope
 
@@ -10,11 +10,11 @@ This repository is a Go library project, with a few CLI tools.
 ## Language And Version Rules
 
 - Treat Go as the default implementation language unless the task explicitly requires another language.
-- Prefer modern (newest) Go syntax and standard-library capabilities.
+- Prefer modern (newest, not limited to current version) Go syntax and standard-library capabilities. Never write any code for backward compatibility.
 - When multiple approaches are valid, choose the clearer and more idiomatic modern Go approach.
 - Use `require` and `assert` in `github.com/stretchr/testify` for testing, avoid directly calling `t.Xxx`.
 	- Add `myenv.RedirectDebugTesting(t)` statement at the beginning of each Test function.
-	- Use same package name for test files as the package being tested, not using `<package>_test`.
+	- Use same package name for test files as the package being tested, not `<package>_test`.
 
 ## Comment And Error Message Localization
 
@@ -22,14 +22,17 @@ This repository is a Go library project, with a few CLI tools.
 - Write developer-facing and user-facing and testing error messages in Simplified Chinese.
 - Keep logging and error text concise, actionable, and context-rich.
 - Do not translate or modify third-party error strings when wrapping; preserve original errors with `%w` and add Chinese context around them. Never use `%s` or `%v` for errors.
+- But never use non-ansi characters in identifiers.
 
 ## Misc
 
-- Always return errors when they occur, either wrap them with context or return them as-is, or completely ignore it as intended; never silently swallow errors
-- Keep protocol fields, external API keys, environment variable names, and machine-readable constants unchanged.
+- Always return errors when they occur, either wrap them with context or return them as-is; never silently swallow errors, when an error should be ignored, do so explicitly with comment about why it is safe.
 - Use `pkg/errors` in this repository for error stack trace and context extension
 	- (rarely) Except when using it would cause cyclic dependencies.
 - Use `pkg/fsys/fpath` for path manipulation instead of `path/filepath`. but still use `os` for real file operations. Strictly prohibited any string manipulation of paths.
+- When focusing on one CLI tool, prevent run compile and testing for unrelated packages, ignore any error for them.
+- This project not focus on performance optimization.
+	- Prefer multiple simple loops over complex nested loops, deeply recursive, or complex logic in a single block. Even if it wastes some memory.
 
 ## Example Patterns
 
@@ -48,7 +51,7 @@ return errors.Extend(err, "failed to load config")
 ```
 
 ```go
-// 避免: err变量被忽略
+// 避免: 错误信息丢失
 if err := doWork(); err != nil { return errors.New("doWork失败") }
 
 // 正确: 返回带有中文上下文的错误

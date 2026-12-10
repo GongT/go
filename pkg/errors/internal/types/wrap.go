@@ -3,6 +3,7 @@ package types
 import (
 	"fmt"
 
+	"github.com/gongt/go/internal/myenv"
 	"github.com/gongt/go/pkg/errors/internal"
 	"github.com/gongt/go/pkg/errors/stacktrace"
 )
@@ -62,7 +63,17 @@ func (e *ErrorObjectWrapped) AlsoBe(t error) internal.EE {
 	return e
 }
 
+// Wrap 包装一个错误对象，添加上下文信息和堆栈信息
+// 参数:
+//   - stackAdd: 用于调整堆栈捕获的层数，必须大于等于0
+//   - err: 原始错误对象，不能为空
+//   - forceStack: 是否强制捕获堆栈信息
+//   - msg: 上下文信息的格式字符串
+//   - args: 上下文信息的格式化参数
+// 返回值:
+//   - *ErrorObjectWrapped: 包含原始错误、上下文信息和堆栈信息的错误对象
 func Wrap(stackAdd int, err error, forceStack bool, msg string, args []any) *ErrorObjectWrapped {
+	myenv.Assert(stackAdd >= 0, "Wrap: stackAdd < 0")
 	if err == nil {
 		return nil
 	}

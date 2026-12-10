@@ -54,7 +54,7 @@ func TestPath(t *testing.T) {
 		p.Resolve("a/b/c")
 		assert.Equal(t, "/a/b/c", p.String())
 
-		p.SetFilename("new.txt")
+		p.SetBase("new.txt")
 		assert.Equal(t, "/a/b/new.txt", p.String())
 
 		r := New("/")

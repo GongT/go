@@ -68,6 +68,10 @@ func (h *PaddingBuilder) NewLine() {
 	h.WriteRaw("\n")
 }
 
+// func Hyperlink(text, url string) string {
+// 	return "\x1b]8;;" + url + "\x1b\\" + text + "\x1b]8;;\x1b\\"
+// }
+
 /* 缩进 */
 
 func (h *PaddingBuilder) Indent() func() {

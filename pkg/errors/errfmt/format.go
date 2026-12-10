@@ -72,7 +72,7 @@ func formatErrorOne(sb SB, err error, level uint) {
 	if strace := errors.GetStackTrace(err); len(strace) > 0 {
 		formatStack(sb, strace, level)
 	} else {
-		st := stacktrace.CaptureStackTrace(0, 0)
+		st := stacktrace.CaptureStackTrace(2, 0) // ... | FormatError | formatErrorOne
 
 		if stacktrace.DetectPanicPath(st) {
 			sb.WriteLine("  ! %s检测到panic路径%s", CSI.Fore|CSI.Yellow, CSI.Fore.ToReset())
@@ -163,7 +163,7 @@ func formatStack(sb *color_builder.ColorBuilder, stack stacktrace.StackTraceArra
 			if is_stl {
 				sb.WriteWrapF(CSI.Dim, "        %s:%d\n", frame.File, frame.Line)
 			} else {
-				sb.WriteLine("        %s:%d", frame.File, frame.Line)
+				sb.WriteLine("        %s", sb.Filelink(frame.File, frame.Line))
 			}
 		}
 	}

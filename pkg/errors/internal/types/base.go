@@ -118,8 +118,16 @@ func (e *ErrorObjectBase) InitDetails() map[string]any {
 // --------------------------------------------------------------------
 // 静态创建方法
 
+// Create 创建一个新的 ErrorObjectBase 对象
+// 参数:
+//   - err: 原始错误对象，不能为空
+//   - add: 跳过指定层数的栈信息，默认值为0
+//
+// 返回值:
+//   - *ErrorObjectBase: 包含原始错误和堆栈信息的错误对象
 func Create(err error, add int) *ErrorObjectBase {
-	myenv.Assert(err != nil, "Create: err is nil pointer")
+	myenv.Assert(err != nil, "Create: err is nil")
+	myenv.Assert(add >= 0, "Create: add < 0")
 	stack := stacktrace.CaptureStackTrace(add+1, 0)
 	return &ErrorObjectBase{
 		err:   err,

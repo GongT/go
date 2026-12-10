@@ -6,8 +6,7 @@ go.sum
 # *_generate.go
 # *_generate_*.go
 
-.*.go
-**/.*/*
-
+.*
+!.vscode/
 !.vscode/*
 .vscode/local-history

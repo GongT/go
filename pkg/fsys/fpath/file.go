@@ -39,25 +39,31 @@ func (f *File) SplitExt() (string, string) {
 
 // Ext 返回文件名的扩展名部分，包含点
 func (f *File) Ext() string {
-	_, ex := f.SplitExt()
-	return ex
+	i := strings.LastIndexByte(f.Name, '.')
+	if i == -1 { // 没有扩展名
+		return ""
+	}
+	return f.Name[i:]
 }
 
 // Stem 返回文件名的主干部分，即去掉扩展名的部分
 func (f *File) Stem() string {
-	ba, _ := f.SplitExt()
-	return ba
+	i := strings.LastIndexByte(f.Name, '.')
+	if i == -1 { // 没有扩展名
+		return f.Name
+	}
+	return f.Name[:i]
 }
 
 // WithStem 返回一个新的 File 对象，修改文件名的主干部分，保留原有的扩展名
 func (f *File) WithStem(stem string) *File {
-	_, ext := f.SplitExt()
+	ext := f.Ext()
 	return NewFile(stem + ext)
 }
 
 // WithExt 返回一个新的 File 对象，修改文件名的扩展名部分，保留原有的主干
 func (f *File) WithExt(ext string) *File {
-	stem, _ := f.SplitExt()
+	stem := f.Stem()
 	if !strings.HasPrefix(ext, ".") {
 		ext = "." + ext
 	}
