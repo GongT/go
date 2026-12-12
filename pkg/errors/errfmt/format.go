@@ -112,14 +112,35 @@ func formatDetails(sb SB, err error, _ uint) {
 
 }
 
+func max_len(arr []string) int {
+	max := 0
+	for _, s := range arr {
+		if len(s) > max {
+			max = len(s)
+		}
+	}
+	return max
+}
+
 func formatStack(sb *color_builder.ColorBuilder, stack stacktrace.StackTraceArray, _ uint) {
 	size := uint(len(stack))
 	num_w := len(fmt.Sprintf("%d", size-1))
 
+	frames_str := make([]string, size)
+	for frame, index := range stacktrace.IterateStack(stack) {
+		frames_str[index] = fmt.Sprintf("%x", frame.PC)
+	}
+	max_length := max_len(frames_str)
+
 	for frame, index := range stacktrace.IterateStack(stack) {
 		is_stl := false
+		/* 栈帧编号 */
 		sb.Write(" %*d: ", num_w, size-index-1)
 
+		/* PC寄存器 */
+		sb.WriteWrap(CSI.Dim, fmt.Sprintf("[0x%-*s] ", max_length, frames_str[index]))
+
+		/* 包名+函数名 */
 		if frame.Function == "" {
 			sb.WriteWrapF(CSI.Italic|CSI.Dim, "<未知函数 +%x>", frame.PC)
 		} else {
@@ -133,7 +154,7 @@ func formatStack(sb *color_builder.ColorBuilder, stack stacktrace.StackTraceArra
 				last, parts, _ = pop(parts)
 				if last == nil {
 					sb.WriteWrap(CSI.Fg(CSI.Red), frame.Function)
-					return
+					return // 无法解析匿名函数的上一级函数，直接返回
 				} else {
 					funcName = *last
 				}
@@ -144,7 +165,11 @@ func formatStack(sb *color_builder.ColorBuilder, stack stacktrace.StackTraceArra
 			pkg := strings.Join(parts, ".")
 			is_stl = is_standard_library(pkg)
 			if is_stl {
-				sb.WriteWrap(CSI.Dim|CSI.Italic, frame.Function)
+				if pkg == "runtime" && strings.Compare(*last, "gopanic") == 0 {
+					sb.WriteWrap(CSI.DarkYellow|CSI.Back|CSI.Italic, frame.Function)
+				} else {
+					sb.WriteWrap(CSI.Dim|CSI.Italic, frame.Function)
+				}
 			} else {
 				sb.WriteWrap(CSI.Dim, pkg+".")
 				sb.WriteWrap(CSI.Green|CSI.Fore|CSI.Bold, funcName)
@@ -153,8 +178,6 @@ func formatStack(sb *color_builder.ColorBuilder, stack stacktrace.StackTraceArra
 					sb.WriteWrap(CSI.Dim|CSI.Italic, anon)
 				}
 			}
-
-			sb.WriteWrap(CSI.Dim, fmt.Sprintf("  0x%x", frame.PC))
 		}
 
 		sb.NewLine()
@@ -177,11 +200,13 @@ func pop[T any](s []T) (*T, []T, bool) {
 }
 
 func is_standard_library(pkg string) bool {
-	// 标准库包名不包含点号 (?)
+	// 普通包由于必须包含域名，所以一定有点
+	// 标准库包名目测是不包含点号的，但不100%确定
 	if !strings.Contains(pkg, ".") {
-		if pkg == "main" {
+		if pkg == "main" { // 用户的main包也没有点
 			return false
 		}
+
 		return true
 	}
 	return false

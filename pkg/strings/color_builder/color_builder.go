@@ -90,7 +90,11 @@ func (b *ColorBuilder) Filelink(path string, line_char ...int) string {
 	r := path
 	if b, e := os.Getwd(); e == nil {
 		if rel, e := filepath.Rel(b, path); e == nil {
-			r = rel
+			if !strings.HasPrefix(rel, ".") {
+				r = "./" + rel
+			} else {
+				r = rel
+			}
 		}
 	}
 

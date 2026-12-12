@@ -13,7 +13,6 @@ import (
 	"github.com/gongt/go/internal/myenv"
 	"github.com/gongt/go/pkg/errors"
 	"github.com/gongt/go/pkg/fsys/fpath"
-	"github.com/gongt/go/pkg/logger"
 	"github.com/gongt/go/pkg/syscalls"
 )
 

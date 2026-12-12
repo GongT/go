@@ -55,6 +55,10 @@ func (f *FileInfo) Position(pos token.Pos) token.Position {
 	return f.fSet.Position(pos)
 }
 
+func (f *FileInfo) FormatPosition(pos token.Pos, ) string {
+	return fmt.Sprintf("%s:%d:%d", f.Filename, f.fSet.Position(pos).Line, f.fSet.Position(pos).Column)
+}
+
 func (f *FileInfo) Lines() iter.Seq2[int, string] {
 	return func(yield func(int, string) bool) {
 		lastOffset := 0

@@ -124,7 +124,7 @@ func ExtendTrace(err error, message string, args ...any) ErrWrap {
 
 // [types.Join]
 func Join(errs ...error) internal.EE {
-	return types.Join(1, errs, false)
+	return types.Join(1, errs)
 }
 
 // [types.JoinMessage]

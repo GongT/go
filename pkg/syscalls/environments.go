@@ -1,8 +1,12 @@
 package syscalls
 
 import (
+	"os"
+	"os/exec"
 	"slices"
 	"strings"
+
+	"github.com/gongt/go/internal/myenv"
 )
 
 type envInput interface {
@@ -103,4 +107,19 @@ func EnvironIndex(env []string, key string) int {
 		before, _, _ := strings.Cut(s, "=")
 		return before == key
 	})
+}
+
+// EnvironPath 返回当前环境变量中的 PATH=XXXX 值，可用于启动子进程
+func EnvironPath() string {
+	if myenv.IsWindows {
+		return "Path=" + os.Getenv("Path")
+	} else {
+		return "PATH=" + os.Getenv("PATH")
+	}
+}
+
+// CommandSetCwd 设置命令的工作目录，并更新 PWD 环境变量
+func CommandSetCwd(cmd *exec.Cmd, cwd string) {
+	cmd.Dir = cwd
+	cmd.Env = append(cmd.Env, "PWD="+cwd)
 }

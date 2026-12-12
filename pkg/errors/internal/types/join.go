@@ -71,7 +71,7 @@ func (e *ErrorObjectJoined) AlsoBe(t error) internal.EE {
 // Join 无自定义信息的 [JoinMessage] 版本
 //
 // 消息固定为"发生多个错误"且单错误时不添加
-func Join(add int, errs []error, force_message bool) internal.EE {
+func Join(add int, errs []error) internal.EE {
 	return JoinMessage(add+1, "发生多个错误", errs, false)
 }
 

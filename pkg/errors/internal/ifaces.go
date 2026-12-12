@@ -38,6 +38,7 @@ type Detailer interface {
 }
 
 // @private
+// 基本等同于 [error] 接口
 type E interface {
 	error
 	Detailer
@@ -65,6 +66,7 @@ type AlsoBe interface {
 }
 
 // @private
+// 添加了各种功能的错误接口
 type EE interface {
 	E
 	DetailerWriter

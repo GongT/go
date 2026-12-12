@@ -72,7 +72,7 @@ func splitPath(name string) []string {
 	return strings.Split(name, string(filepath.Separator))
 }
 
-// 跟踪符号链接转换成真实路径，解析后路径一定存在，但可能是损坏的符号链接
+// Realpath 跟踪符号链接转换成真实路径，解析后路径一定存在，但可能是损坏的符号链接
 func (p *Path) Realpath() error {
 	if err := p.MaybeConvertAbsolute(); err != nil {
 		return err
@@ -86,13 +86,14 @@ func (p *Path) Realpath() error {
 	return nil
 }
 
+// [Path.Realpath]
 func (p *Path) MustRealpath() {
 	if err := p.Realpath(); err != nil {
 		panic(err)
 	}
 }
 
-// 跟踪符号链接转换成真实路径，并且返回的一定是非符号链接文件（目录），任意路径不存在，都返回错误
+// RealpathExisting 跟踪符号链接转换成真实路径，并且返回的一定是非符号链接文件（目录），任意路径不存在，都返回错误
 //
 // 理应和[filepath.EvalSymlinks]行为一致
 func (p *Path) RealpathExisting() error {
@@ -111,13 +112,14 @@ func (p *Path) RealpathExisting() error {
 	return nil
 }
 
+// [Path.RealpathExisting]
 func (p *Path) MustRealpathExisting() {
 	if err := p.RealpathExisting(); err != nil {
 		panic(err)
 	}
 }
 
-// 跟踪符号链接转换成真实路径，解析后路径可以不存在
+// RealpathMissing 跟踪符号链接转换成真实路径，解析后路径最后一项可以不存在，可以是错误的符号链接
 func (p *Path) RealpathMissing() error {
 	if err := p.MaybeConvertAbsolute(); err != nil {
 		return err
@@ -131,6 +133,7 @@ func (p *Path) RealpathMissing() error {
 	return nil
 }
 
+// [Path.RealpathMissing]
 func (p *Path) MustRealpathMissing() {
 	if err := p.RealpathMissing(); err != nil {
 		panic(err)

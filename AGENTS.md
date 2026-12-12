@@ -19,6 +19,8 @@ This repository is my Go monorepo project, contains multiple Go packages and CLI
 ## Comment And Error Message Localization
 
 - Write code comments in Simplified Chinese.
+- Don't write comments in code file if the user is not asked for them. 
+	- But always write comments in test file, explaining the purpose for each block of test (not every assert).
 - Write developer-facing and user-facing and testing error messages in Simplified Chinese.
 - Keep logging and error text concise, actionable, and context-rich.
 - Do not translate or modify third-party error strings when wrapping; preserve original errors with `%w` and add Chinese context around them. Never use `%s` or `%v` for errors.

@@ -6,7 +6,7 @@ import (
 )
 
 type lowError struct {
-	error
+	err error
 
 	trace []uintptr
 }
@@ -17,7 +17,7 @@ func NewErr(message string) *lowError {
 	trace = trace[:n]
 
 	return &lowError{
-		error: errors.New(message),
+		err:   errors.New(message),
 		trace: trace,
 	}
 }

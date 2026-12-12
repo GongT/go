@@ -5,6 +5,7 @@ import (
 	"go/ast"
 	"go/token"
 	"log"
+	"os"
 	"regexp"
 	"strings"
 	"unicode"
@@ -168,6 +169,12 @@ func typeParams(sb sourcecode.GoFileBuffer, tp *ast.FieldList, file sourcecode.F
 }
 
 func emitFunc(sb sourcecode.GoFileBuffer, exportType ExportType, decl *ast.FuncDecl, file sourcecode.FileInfo) int {
+	defer func() {
+		if e := recover(); e != nil {
+			fmt.Fprintf(os.Stderr, "无法解析函数: %s: %s\n", decl.Name.Name, file.FormatPosition(decl.Pos()))
+			panic(e)
+		}
+	}()
 	exported := exportedName(decl.Name.Name, exportType)
 	if exported == "" {
 		return 0
@@ -274,7 +281,11 @@ func renderType(sb sourcecode.GoFileBuffer, file sourcecode.FileInfo, expr ast.E
 	typ := file.Container().TypesInfo().TypeOf(expr)
 	tr := sourcecode.NewTypeResolver(sb)
 
-	return tr.QualifyType(typ)
+	r := tr.QualifyType(typ)
+	if r == "" {
+		panic("无法判定类型")
+	}
+	return r
 }
 
 func emitType(sb sourcecode.GoFileBuffer, exportType ExportType, spec *ast.TypeSpec, file sourcecode.FileInfo, doc *ast.CommentGroup) int {

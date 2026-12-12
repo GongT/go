@@ -69,7 +69,7 @@ func (tr TypeResolver) QualifyType(typ types.Type) string {
 	switch t := typ.(type) {
 	case *types.Basic:
 		if t.Kind() == types.Invalid {
-			return "__invalid_type__"
+			return ""
 		}
 		return t.Name()
 	default:
