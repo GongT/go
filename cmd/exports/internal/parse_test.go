@@ -7,9 +7,9 @@ import (
 	"testing"
 
 	"github.com/gongt/go/internal/myenv"
-	"github.com/gongt/go/pkg/errors/errfmt"
-	"github.com/gongt/go/pkg/fsys/fpath"
 	"github.com/gongt/go/pkg/source_code/codegen"
+	"github.com/gongt/go/x/errors/errfmt"
+	"github.com/gongt/go/x/system/fpath"
 	"github.com/stretchr/testify/require"
 )
 

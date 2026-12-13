@@ -4,7 +4,7 @@ import (
 	"log"
 	"math"
 
-	"github.com/gongt/go/pkg/errors"
+	"github.com/gongt/go/x/errors"
 )
 
 // uint8

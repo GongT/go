@@ -11,10 +11,10 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/gongt/go/pkg/fsys/fpath"
 	"github.com/gongt/go/pkg/iterator"
 	sourcecode "github.com/gongt/go/pkg/source_code"
 	"github.com/gongt/go/pkg/source_code/codegen"
+	"github.com/gongt/go/x/system/fpath"
 )
 
 func ParseFiles(env codegen.GeneratorEnvironment, dirPath *fpath.IPath) (sourcecode.GoFileBuffer, error) {

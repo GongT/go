@@ -7,11 +7,11 @@ import (
 	"os"
 	"strings"
 
-	"github.com/gongt/go/pkg/errors"
-	"github.com/gongt/go/pkg/fsys/fpath"
 	"github.com/gongt/go/pkg/interfaces"
 	"github.com/gongt/go/pkg/source_code/internal/go_buffer"
 	"github.com/gongt/go/pkg/terminal"
+	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/system/fpath"
 )
 
 type SafeTextWriter struct {

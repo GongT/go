@@ -2,6 +2,6 @@
 
 package streaming
 
-import "github.com/gongt/go/pkg/errors"
+import "github.com/gongt/go/x/errors"
 
 var ErrInsufficientBuffer = errors.NewT("insufficient buffer")

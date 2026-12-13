@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 
 	"github.com/gongt/go/pkg/source_code/internal/shared"
-	"github.com/gongt/go/pkg/strings/strtools"
+	"github.com/gongt/go/x/types/string/strtools"
 )
 
 // OriginalName 使用包路径的最后一部分作为包名

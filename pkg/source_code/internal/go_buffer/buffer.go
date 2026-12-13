@@ -10,11 +10,11 @@ import (
 	"log"
 	"strings"
 
-	"github.com/gongt/go/pkg/errors"
 	"github.com/gongt/go/pkg/interfaces"
 	"github.com/gongt/go/pkg/source_code/stl"
-	CSI "github.com/gongt/go/pkg/strings/csi"
-	writercache "github.com/gongt/go/pkg/strings/writer_cache"
+	"github.com/gongt/go/x/errors"
+	CSI "github.com/gongt/go/x/types/string/csi"
+	writercache "github.com/gongt/go/x/types/string/writer_cache"
 )
 
 var _ interfaces.ModernWriter = (GoFileBuffer)(nil)

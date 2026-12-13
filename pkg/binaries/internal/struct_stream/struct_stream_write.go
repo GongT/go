@@ -5,9 +5,9 @@ import (
 	"io"
 	"math"
 
-	"github.com/gongt/go/pkg/errors"
-	sharederrors "github.com/gongt/go/pkg/errors/shared"
-	"github.com/gongt/go/pkg/strings/strtools"
+	"github.com/gongt/go/x/errors"
+	sharederrors "github.com/gongt/go/x/errors/shared"
+	"github.com/gongt/go/x/types/string/strtools"
 )
 
 // Write 将数据写入结构化缓冲区，前面会写入数据长度

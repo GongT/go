@@ -4,7 +4,7 @@ import (
 	"strings"
 
 	"github.com/coreos/go-systemd/v22/unit"
-	"github.com/gongt/go/pkg/fsys/fpath"
+	"github.com/gongt/go/x/system/fpath"
 )
 
 type unitName struct {

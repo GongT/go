@@ -4,9 +4,9 @@ import (
 	"bytes"
 	"io"
 
-	"github.com/gongt/go/pkg/errors"
-	sharederrors "github.com/gongt/go/pkg/errors/shared"
 	"github.com/gongt/go/pkg/interfaces"
+	"github.com/gongt/go/x/errors"
+	sharederrors "github.com/gongt/go/x/errors/shared"
 )
 
 var _ io.ReadWriter = (*structuredBuffer)(nil)

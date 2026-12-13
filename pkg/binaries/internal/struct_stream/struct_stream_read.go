@@ -4,8 +4,8 @@ import (
 	"encoding/binary"
 	"io"
 
-	"github.com/gongt/go/pkg/errors"
-	sharederrors "github.com/gongt/go/pkg/errors/shared"
+	"github.com/gongt/go/x/errors"
+	sharederrors "github.com/gongt/go/x/errors/shared"
 )
 
 // PeekSize 返回下一个结构化数据块的大小，没有数据返回0
@@ -80,7 +80,6 @@ func (sb *structuredBuffer) ReadString() (string, error) {
 	}
 	return string(buf), nil
 }
-
 
 // WriteTo 将Write进来的数据（添加长度后）写入到指定的io.Writer中
 func (sb *structuredBuffer) WriteTo(w io.Writer) (int64, error) {

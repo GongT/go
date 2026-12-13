@@ -6,9 +6,9 @@ import (
 	"io"
 
 	"github.com/gongt/go/internal/myenv"
-	"github.com/gongt/go/pkg/errors"
-	"github.com/gongt/go/pkg/strings/shared"
-	"github.com/gongt/go/pkg/strings/strtools"
+	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/types/string/shared"
+	"github.com/gongt/go/x/types/string/strtools"
 )
 
 var _ io.ReadWriteCloser = (*streamBuffer)(nil)

@@ -5,8 +5,8 @@ import (
 	"io"
 	"unsafe"
 
-	"github.com/gongt/go/pkg/errors"
-	sharederrors "github.com/gongt/go/pkg/errors/shared"
+	"github.com/gongt/go/x/errors"
+	sharederrors "github.com/gongt/go/x/errors/shared"
 )
 
 func (p *packer_buffer_impl) Format(f fmt.State, verb rune) {

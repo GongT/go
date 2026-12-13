@@ -9,7 +9,7 @@ import (
 	"math"
 
 	"github.com/gongt/go/pkg/binaries/internal/endian"
-	"github.com/gongt/go/pkg/errors"
+	"github.com/gongt/go/x/errors"
 )
 
 type Unpacker = *unpacker

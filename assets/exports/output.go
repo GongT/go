@@ -6,7 +6,7 @@ import (
 
 	pkg0 "github.com/gongt/go/assets/exports/internal"
 	pkg1 "github.com/gongt/go/assets/exports/internal/imported"
-	pkg3 "github.com/gongt/go/pkg/errors/stacktrace"
+	pkg3 "github.com/gongt/go/x/errors/stacktrace"
 )
 
 // - ./assets/exports/internal/functions.go

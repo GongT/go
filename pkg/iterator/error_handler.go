@@ -3,7 +3,7 @@ package iterator
 import (
 	"iter"
 
-	"github.com/gongt/go/pkg/errors"
+	"github.com/gongt/go/x/errors"
 )
 
 // 错误回调，如果返回 true，则继续迭代，返回 false，则停止迭代

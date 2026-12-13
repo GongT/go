@@ -4,7 +4,7 @@ import (
 	"os"
 
 	"github.com/gongt/go/internal/myenv"
-	"github.com/gongt/go/pkg/strings/strtools"
+	"github.com/gongt/go/x/types/string/strtools"
 )
 
 func main() {

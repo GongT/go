@@ -7,9 +7,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gongt/go/pkg/errors"
-	"github.com/gongt/go/pkg/fsys"
-	"github.com/gongt/go/pkg/fsys/fpath"
+	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/system/fpath"
+	"github.com/gongt/go/x/system/fsys"
 )
 
 type cacheEntry struct {

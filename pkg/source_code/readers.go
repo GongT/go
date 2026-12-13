@@ -3,10 +3,10 @@ package sourcecode
 import (
 	"go/parser"
 
-	"github.com/gongt/go/pkg/fsys/fpath"
 	"github.com/gongt/go/pkg/source_code/internal/ast_reader"
 	"github.com/gongt/go/pkg/source_code/internal/go_mod"
 	"github.com/gongt/go/pkg/source_code/internal/package_reader"
+	"github.com/gongt/go/x/system/fpath"
 )
 
 // package_reader -----------------------------

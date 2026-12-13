@@ -6,8 +6,8 @@ import (
 	"os"
 
 	"github.com/gongt/go/internal/myenv"
-	"github.com/gongt/go/pkg/errors"
-	"github.com/gongt/go/pkg/errors/errfmt"
+	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/errors/errfmt"
 )
 
 var AppQuit *quitHandler = New()

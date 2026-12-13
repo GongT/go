@@ -6,14 +6,14 @@ import (
 	"unsafe"
 
 	"github.com/gongt/go/internal/myenv"
-	"github.com/gongt/go/pkg/errors"
-	"github.com/gongt/go/pkg/fsys"
-	"github.com/gongt/go/pkg/fsys/fpath"
 	"github.com/gongt/go/pkg/interfaces"
 	"github.com/gongt/go/pkg/source_code/internal/cgen"
 	"github.com/gongt/go/pkg/source_code/internal/go_buffer"
 	"github.com/gongt/go/pkg/source_code/internal/go_mod"
 	"github.com/gongt/go/pkg/source_code/internal/package_reader"
+	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/system/fpath"
+	"github.com/gongt/go/x/system/fsys"
 	"github.com/jessevdk/go-flags"
 )
 

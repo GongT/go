@@ -12,9 +12,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/gongt/go/pkg/errors"
-	"github.com/gongt/go/pkg/fsys/fpath"
 	"github.com/gongt/go/pkg/source_code/internal/shared"
+	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/system/fpath"
 	"github.com/hashicorp/go-set/v3"
 )
 

@@ -35,7 +35,7 @@ func main() {
 	codegen.WriteGeneratorComment(outputBuffer.Heading(), env.GeneratorName(), gArgs)
 
 	// 生成代码
-	loggerPkg := outputBuffer.AddImport("github.com/gongt/go/pkg/logger")
+	loggerPkg := outputBuffer.AddImport("github.com/gongt/go/x/logger")
 
 	outputBuffer.Body().WriteString(fmt.Sprintf(`
 	

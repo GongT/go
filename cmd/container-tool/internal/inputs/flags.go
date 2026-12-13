@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/gongt/go/pkg/errors"
 	"github.com/gongt/go/pkg/signals"
+	"github.com/gongt/go/x/errors"
 	"github.com/jessevdk/go-flags"
 )
 

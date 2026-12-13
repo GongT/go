@@ -3,8 +3,8 @@ package client
 import (
 	"log"
 
-	"github.com/gongt/go/pkg/errors"
 	"github.com/gongt/go/pkg/smrpc/internal/peer"
+	"github.com/gongt/go/x/errors"
 )
 
 type Client struct {

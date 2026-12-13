@@ -11,9 +11,9 @@ import (
 	"github.com/goforj/godump"
 	"github.com/gongt/go/cmd/container-tool/internal/bus"
 	"github.com/gongt/go/internal/myenv"
-	"github.com/gongt/go/pkg/errors"
-	"github.com/gongt/go/pkg/fsys/fpath"
-	"github.com/gongt/go/pkg/syscalls"
+	"github.com/gongt/go/pkg/logger"
+	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/system/fpath"
 )
 
 type ListenFds struct {

@@ -5,9 +5,9 @@ import (
 	"log"
 	"os"
 
-	"github.com/gongt/go/pkg/errors"
-	"github.com/gongt/go/pkg/fsys/fpath"
 	"github.com/gongt/go/pkg/source_code/internal/go_mod"
+	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/system/fpath"
 )
 
 type PackageReader struct {

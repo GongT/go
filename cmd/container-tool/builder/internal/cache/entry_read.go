@@ -5,8 +5,8 @@ import (
 	"time"
 
 	"github.com/gongt/go/internal/myenv"
-	"github.com/gongt/go/pkg/fsys"
-	"github.com/gongt/go/pkg/fsys/fpath"
+	"github.com/gongt/go/x/system/fpath"
+	"github.com/gongt/go/x/system/fsys"
 )
 
 type cacheEntryReader struct {

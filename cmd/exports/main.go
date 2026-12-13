@@ -8,9 +8,9 @@ import (
 
 	"github.com/gongt/go/cmd/exports/internal"
 	"github.com/gongt/go/internal/myenv"
-	"github.com/gongt/go/pkg/logger"
 	"github.com/gongt/go/pkg/signals"
 	"github.com/gongt/go/pkg/source_code/codegen"
+	"github.com/gongt/go/x/logger"
 )
 
 const MAGIC_STRING = "33084b74-3121-47cd-9093-db68da5893bc"

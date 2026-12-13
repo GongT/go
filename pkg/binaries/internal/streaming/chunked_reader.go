@@ -6,8 +6,8 @@ import (
 	"bytes"
 	"io"
 
-	"github.com/gongt/go/pkg/errors"
 	"github.com/gongt/go/pkg/interfaces"
+	"github.com/gongt/go/x/errors"
 )
 
 var _ io.ReadWriteCloser = (*chunkReader)(nil)

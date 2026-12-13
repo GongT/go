@@ -3,7 +3,7 @@ package interfaces
 import (
 	"io"
 
-	"github.com/gongt/go/pkg/errors"
+	"github.com/gongt/go/x/errors"
 )
 
 type closables struct {

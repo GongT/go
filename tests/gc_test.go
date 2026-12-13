@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/gongt/go/internal/myenv"
-	"github.com/gongt/go/pkg/errors/errfmt"
+	"github.com/gongt/go/x/errors/errfmt"
 	"github.com/stretchr/testify/require"
 )
 

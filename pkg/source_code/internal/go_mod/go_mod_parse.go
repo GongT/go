@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/gongt/go/pkg/errors"
-	"github.com/gongt/go/pkg/fsys"
-	"github.com/gongt/go/pkg/fsys/fpath"
+	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/system/fpath"
+	"github.com/gongt/go/x/system/fsys"
 	"golang.org/x/mod/modfile"
 )
 

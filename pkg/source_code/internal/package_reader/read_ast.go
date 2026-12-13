@@ -8,10 +8,10 @@ import (
 	"sync"
 
 	"github.com/goforj/godump"
-	"github.com/gongt/go/pkg/errors"
-	"github.com/gongt/go/pkg/fsys/fpath"
 	"github.com/gongt/go/pkg/source_code/internal/ast_reader"
 	"github.com/gongt/go/pkg/source_code/internal/shared"
+	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/system/fpath"
 	"golang.org/x/tools/go/packages"
 )
 
