@@ -8,11 +8,13 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"testing/slogtest"
 	"time"
 
 	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/x/system/fpath"
 	"github.com/gongt/go/x/types/string/colors"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -82,6 +84,127 @@ func TestRoutingFormatsConsoleAndJSON(t *testing.T) {
 	assert.Equal(t, "DEBUG", formatted["level"])
 	assert.Contains(t, formatted["source"].(map[string]any)["file"], "logger_test.go")
 	assert.NoError(t, logger.LastError())
+}
+
+func TestLevelInheritanceAndRouting(t *testing.T) {
+	myenv.RedirectDebugTesting(t)
+	require.NoError(t, ApplyTags("*"))
+	var output bytes.Buffer
+	rt, parent := testLogger(t, &output)
+	child := parent.Extend("child")
+	grandchild := child.Extend("grandchild")
+	sibling := parent.Extend("sibling")
+	level, ok := parent.ConsoleLevel()
+	assert.Equal(t, LevelTrace, level)
+	assert.False(t, ok)
+	level, ok = parent.FileLevel()
+	assert.Equal(t, LevelTrace, level)
+	assert.False(t, ok)
+	require.NoError(t, parent.Set(Console(LevelWarn), File(LevelError)))
+	require.NoError(t, child.Set(Console(LevelDebug)))
+	require.NoError(t, grandchild.Set(File(LevelInfo)))
+
+	// 控制台和文件分别查找最近的覆盖，返回值标识是否来自当前节点。
+	level, ok = child.ConsoleLevel()
+	assert.Equal(t, LevelDebug, level)
+	assert.True(t, ok)
+	level, ok = child.FileLevel()
+	assert.Equal(t, LevelError, level)
+	assert.False(t, ok)
+	level, ok = grandchild.ConsoleLevel()
+	assert.Equal(t, LevelDebug, level)
+	assert.False(t, ok)
+	level, ok = grandchild.FileLevel()
+	assert.Equal(t, LevelInfo, level)
+	assert.True(t, ok)
+
+	// 两种输出各自按有效级别过滤，兄弟节点不受子节点覆盖影响。
+	grandchild.Debug("仅控制台调试")
+	grandchild.Info("两个输出")
+	sibling.Info("全部过滤")
+	sibling.Warn("仅控制台警告")
+	parent.Error("父节点错误")
+	assert.Contains(t, output.String(), "仅控制台调试")
+	assert.Contains(t, output.String(), "两个输出")
+	assert.Contains(t, output.String(), "仅控制台警告")
+	assert.NotContains(t, output.String(), "全部过滤")
+	data, err := os.ReadFile(rt.mainFile.path)
+	require.NoError(t, err)
+	assert.Contains(t, string(data), "两个输出")
+	assert.Contains(t, string(data), "父节点错误")
+	assert.NotContains(t, string(data), "仅控制台调试")
+	assert.NotContains(t, string(data), "仅控制台警告")
+	assert.NotContains(t, string(data), "全部过滤")
+
+	// 修改父节点会即时传播，清除一个覆盖不会修改另一个输出的覆盖。
+	require.NoError(t, parent.Set(Console(LevelError), File(LevelTrace)))
+	level, ok = sibling.FileLevel()
+	assert.Equal(t, LevelTrace, level)
+	assert.False(t, ok)
+	level, ok = grandchild.FileLevel()
+	assert.Equal(t, LevelInfo, level)
+	assert.True(t, ok)
+	require.NoError(t, child.With("key", "value").Set(InheritConsole(), File(LevelWarn)))
+	level, ok = child.ConsoleLevel()
+	assert.Equal(t, LevelError, level)
+	assert.False(t, ok)
+	level, ok = grandchild.FileLevel()
+	assert.Equal(t, LevelInfo, level)
+	assert.True(t, ok)
+	require.NoError(t, grandchild.Set(InheritFile()))
+	level, ok = grandchild.FileLevel()
+	assert.Equal(t, LevelWarn, level)
+	assert.False(t, ok)
+	require.NoError(t, child.Set(InheritFile()))
+	level, ok = grandchild.FileLevel()
+	assert.Equal(t, LevelTrace, level)
+	assert.False(t, ok)
+
+	// 无效配置不能部分更新级别。
+	require.Error(t, child.Set(Console(LevelInfo), nil))
+	level, ok = child.ConsoleLevel()
+	assert.Equal(t, LevelError, level)
+	assert.False(t, ok)
+	require.NoError(t, rt.close())
+}
+
+func TestConcurrentLevelInheritance(t *testing.T) {
+	myenv.RedirectDebugTesting(t)
+	var output bytes.Buffer
+	rt, parent := testLogger(t, &output)
+	require.NoError(t, parent.Set(DisableConsole()))
+	child := parent.Extend("child")
+	results := make(chan error, 2)
+	var workers sync.WaitGroup
+
+	// 并发修改父级和读取子级时，级别查询及文件过滤均可安全执行。
+	workers.Go(func() {
+		for range 100 {
+			if err := parent.Set(File(LevelInfo)); err != nil {
+				results <- err
+				return
+			}
+			if err := parent.Set(InheritFile()); err != nil {
+				results <- err
+				return
+			}
+		}
+	})
+	workers.Go(func() {
+		for range 100 {
+			child.FileLevel()
+			if err := child.LogE(context.Background(), LevelInfo, "并发日志"); err != nil {
+				results <- err
+				return
+			}
+		}
+	})
+	workers.Wait()
+	close(results)
+	for err := range results {
+		assert.NoError(t, err)
+	}
+	require.NoError(t, rt.close())
 }
 
 func TestSpecialBypassesLevelsAndWritesRawRecord(t *testing.T) {
@@ -291,6 +414,49 @@ func TestRuntimeUsesInheritedRunDirectoryAndStoreFilename(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, filepath.Join(runDir, "main.jsonl"), rt.mainFile.path)
 	require.NoError(t, rt.close())
+	_, err = os.Lstat(fpath.New(runDir).Parent().Join("latest").Raw())
+	assert.ErrorIs(t, err, os.ErrNotExist)
+}
+
+func TestRuntimeUpdatesLatestLink(t *testing.T) {
+	myenv.RedirectDebugTesting(t)
+	t.Setenv("LOGGER_RUN_DIR", "")
+	for _, mode := range []string{"不存在", "旧链接", "普通文件"} {
+		t.Run(mode, func(t *testing.T) {
+			root := t.TempDir()
+			latest := fpath.New(root).Join("latest").Raw()
+
+			// 分别检查创建链接、替换旧链接和拒绝覆盖普通文件。
+			switch mode {
+			case "旧链接":
+				require.NoError(t, os.Symlink("previous", latest))
+			case "普通文件":
+				require.NoError(t, os.WriteFile(latest, []byte("保留"), 0o644))
+			}
+			cfg := defaultConfig()
+			cfg.store = fpath.New(root).Join("main.jsonl").Raw()
+			rt, err := newRuntime(cfg)
+			if mode == "普通文件" {
+				require.ErrorContains(t, err, "更新最新日志目录链接失败")
+				assert.Nil(t, rt)
+				data, readErr := os.ReadFile(latest)
+				require.NoError(t, readErr)
+				assert.Equal(t, "保留", string(data))
+				return
+			}
+
+			require.NoError(t, err)
+			target, err := os.Readlink(latest)
+			require.NoError(t, err)
+			assert.Equal(t, fpath.New(rt.runDir).Base().Name, target)
+			linkInfo, err := os.Stat(latest)
+			require.NoError(t, err)
+			dirInfo, err := os.Stat(rt.runDir)
+			require.NoError(t, err)
+			assert.True(t, os.SameFile(linkInfo, dirInfo))
+			require.NoError(t, rt.close())
+		})
+	}
 }
 
 func TestResolveStoreTreatsExtensionlessPathsAsDirectories(t *testing.T) {
@@ -342,7 +508,7 @@ func TestInitPublishesRunDirectory(t *testing.T) {
 	myenv.RedirectDebugTesting(t)
 	t.Setenv("LOGGER_RUN_DIR", "")
 	store := filepath.Join(t.TempDir(), "main.jsonl")
-	require.NoError(t, Init(Store(store)))
+	require.NoError(t, Init(Store(store), Console(LevelWarn), File(LevelDebug)))
 	t.Cleanup(func() {
 		require.NoError(t, Close())
 	})
@@ -351,6 +517,45 @@ func TestInitPublishesRunDirectory(t *testing.T) {
 	runDir := os.Getenv("LOGGER_RUN_DIR")
 	require.NotEmpty(t, runDir)
 	assert.Equal(t, filepath.Join(runDir, "main.jsonl"), global.logger.file.path)
+	level, ok := Default().ConsoleLevel()
+	assert.Equal(t, LevelWarn, level)
+	assert.True(t, ok)
+	level, ok = Default().FileLevel()
+	assert.Equal(t, LevelDebug, level)
+	assert.True(t, ok)
+
+	// 独立文件默认继承全局级别，单独指定的输出不受之后的全局修改影响。
+	require.NoError(t, Set(Console(LevelWarn), File(LevelError)))
+	child, err := Create(Store("child.jsonl"), Console(LevelDebug))
+	require.NoError(t, err)
+	level, ok = child.ConsoleLevel()
+	assert.Equal(t, LevelDebug, level)
+	assert.True(t, ok)
+	level, ok = child.FileLevel()
+	assert.Equal(t, LevelError, level)
+	assert.False(t, ok)
+	require.NoError(t, Set(Console(LevelError), File(LevelTrace)))
+	level, ok = child.ConsoleLevel()
+	assert.Equal(t, LevelDebug, level)
+	assert.True(t, ok)
+	level, ok = child.FileLevel()
+	assert.Equal(t, LevelTrace, level)
+	assert.False(t, ok)
+	child.Debug("独立文件继承全局级别")
+	data, err := os.ReadFile(child.file.path)
+	require.NoError(t, err)
+	assert.Contains(t, string(data), "独立文件继承全局级别")
+	require.NoError(t, child.Set(InheritConsole()))
+	level, ok = child.ConsoleLevel()
+	assert.Equal(t, LevelError, level)
+	assert.False(t, ok)
+	require.NoError(t, Set(InheritConsole(), InheritFile()))
+	level, ok = child.ConsoleLevel()
+	assert.Equal(t, LevelWarn, level)
+	assert.False(t, ok)
+	level, ok = child.FileLevel()
+	assert.Equal(t, LevelDebug, level)
+	assert.False(t, ok)
 }
 
 func TestWaitingOwnerAcquiresAfterRelease(t *testing.T) {

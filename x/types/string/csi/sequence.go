@@ -2,12 +2,13 @@ package CSI
 
 import "strings"
 
-// 多个CSI序列的组合
+// Deprecated: 已重写
 type Seq struct {
 	seq      []St
 	disabled bool
 }
 
+// Deprecated: 已重写
 func Combine(seq ...St) Seq {
 	return Seq{
 		seq:      seq,

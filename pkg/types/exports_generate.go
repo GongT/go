@@ -34,6 +34,13 @@ type Set[T comparable] = pkg2.Set[T]
 // SharedSet 线程安全的 [Set]
 type SharedSet[T comparable] = pkg2.SharedSet[T]
 
+// - ./pkg/types/internal/slices/fill.go
+
+// Fill 填充切片
+func Fill[E any](arg1 []E, arg2 E) {
+	pkg3.Fill(arg1, arg2)
+}
+
 // - ./pkg/types/internal/slices/filter.go
 
 // MapOf 生成一个map，key为keys中的元素，value为value

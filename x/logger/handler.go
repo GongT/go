@@ -8,7 +8,7 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/gongt/go/pkg/terminal"
+	"github.com/gongt/go/x/system/terminal"
 )
 
 const internalMessageKey = "logger_internal_message"
@@ -25,8 +25,17 @@ type routingHandler struct {
 	runtime        *runtimeState
 	file           slog.Handler
 	console        *consoleHandler
-	consoleVar     *slog.LevelVar
 	consoleEnabled *atomic.Bool
+}
+
+type nodeLevel struct {
+	node    *loggerNode
+	console bool
+}
+
+func (l nodeLevel) Level() slog.Level {
+	level, _ := l.node.level(l.console)
+	return level
 }
 
 func (h *routingHandler) Enabled(_ context.Context, level slog.Level) bool {
@@ -36,7 +45,8 @@ func (h *routingHandler) Enabled(_ context.Context, level slog.Level) bool {
 	if h.file != nil && h.file.Enabled(context.Background(), level) {
 		return true
 	}
-	return h.consoleEnabled.Load() && h.consoleVar != nil && level >= h.consoleVar.Level() && tagEnabledFor(h.node)
+	consoleLevel, _ := h.node.level(true)
+	return h.consoleEnabled.Load() && level >= consoleLevel && tagEnabledFor(h.node)
 }
 
 func (h *routingHandler) Handle(ctx context.Context, record slog.Record) error {
@@ -53,7 +63,8 @@ func (h *routingHandler) Handle(ctx context.Context, record slog.Record) error {
 			result = stderrors.Join(result, err)
 		}
 	}
-	if h.consoleEnabled.Load() && h.consoleVar != nil && record.Level >= h.consoleVar.Level() && tagEnabledFor(h.node) {
+	consoleLevel, _ := h.node.level(true)
+	if h.consoleEnabled.Load() && record.Level >= consoleLevel && tagEnabledFor(h.node) {
 		consoleRecord := rebuildRecord(record, true)
 		if err := h.console.Handle(ctx, consoleRecord); err != nil {
 			result = stderrors.Join(result, err)
@@ -217,7 +228,8 @@ func levelName(level slog.Level) string {
 }
 
 func terminalColorEnabled() bool {
-	return terminal.STDERR_TTY
+	// 日志是否使用终端颜色，只取决于 NO_COLOR，与是否真的有终端无关
+	return !terminal.NO_COLOR
 }
 
 // guardedHandler 拒绝将 Special 级别记录交给普通序列化器。

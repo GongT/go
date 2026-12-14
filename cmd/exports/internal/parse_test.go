@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/gongt/go/internal/myenv"
-	"github.com/gongt/go/pkg/source_code/codegen"
+	"github.com/gongt/go/tools/codegen"
 	"github.com/gongt/go/x/errors/errfmt"
 	"github.com/gongt/go/x/system/fpath"
 	"github.com/stretchr/testify/require"

@@ -1,6 +1,7 @@
 package logger
 
 import (
+	"context"
 	stderrors "errors"
 	"fmt"
 	"io"
@@ -15,6 +16,8 @@ import (
 
 	"github.com/gongt/go/internal/myenv"
 	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/system/fpath"
+	"github.com/gongt/go/x/system/fsys"
 )
 
 // trackedFile 保存运行时负责关闭的日志文件及其路径。
@@ -89,12 +92,17 @@ func newRuntime(cfg config) (*runtimeState, error) {
 			if err := os.MkdirAll(root, 0o755); err != nil {
 				return nil, errors.Extend(err, "创建日志根目录失败，路径=%s", root)
 			}
-			currentDir := filepath.Join(root, time.Now().Format(time.DateTime))
+			timestamp := time.Now().Format(time.DateTime)
+			currentDir := fpath.New(root).Join(timestamp).Raw()
 			if err := os.MkdirAll(currentDir, 0o755); err != nil {
 				if os.IsExist(err) {
 					return nil, errors.Extend(err, "日志运行目录时间戳冲突，路径=%s", currentDir)
 				}
 				return nil, errors.Extend(err, "创建日志运行目录失败，路径=%s", currentDir)
+			}
+			latest := fpath.New(root).Join("latest")
+			if err := fsys.EnsureLinkTarget(latest, timestamp); err != nil {
+				return nil, errors.Extend(err, "更新最新日志目录链接失败，路径=%s", latest.Raw())
 			}
 
 			runDir = currentDir
@@ -322,10 +330,10 @@ func pruneRunDirectories(root string, retention int, current string) error {
 	return nil
 }
 
-func (rt *runtimeState) newHandler(node *loggerNode, file *trackedFile, consoleVar, fileVar *slog.LevelVar, consoleEnabled *atomic.Bool) slog.Handler {
+func (rt *runtimeState) newHandler(node *loggerNode, file *trackedFile, consoleEnabled *atomic.Bool) slog.Handler {
 	fileHandler := guardedHandler{handler: slog.NewJSONHandler(lockedFileWriter{runtime: rt, file: file}, &slog.HandlerOptions{
 		AddSource: true,
-		Level:     fileVar,
+		Level:     nodeLevel{node: node},
 		ReplaceAttr: func(groups []string, attr slog.Attr) slog.Attr {
 			if attr.Key == slog.LevelKey {
 				if value, ok := attr.Value.Any().(slog.Level); ok {
@@ -340,7 +348,6 @@ func (rt *runtimeState) newHandler(node *loggerNode, file *trackedFile, consoleV
 		runtime:        rt,
 		file:           fileHandler,
 		console:        &consoleHandler{node: node, tag: node.tag, controller: rt.console},
-		consoleVar:     consoleVar,
 		consoleEnabled: consoleEnabled,
 	}
 }
@@ -390,7 +397,7 @@ func (rt *runtimeState) close() error {
 		record := slog.NewRecord(time.Now(), slog.LevelError, "关闭时刷新未完成的控制台捕获", 0)
 		record.AddAttrs(slog.Int("capture_count", len(captures)))
 		writer := slog.NewJSONHandler(lockedFileWriter{runtime: rt, file: rt.mainFile, allowClosing: true}, nil)
-		if err := writer.Handle(nil, record); err != nil {
+		if err := writer.Handle(context.TODO(), record); err != nil {
 			closeErrors = append(closeErrors, errors.Extend(err, "记录未完成捕获的关闭提示失败"))
 		}
 	}

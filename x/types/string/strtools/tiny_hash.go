@@ -4,13 +4,13 @@ import (
 	"hash/fnv"
 	"io"
 
-	"github.com/gongt/go/pkg/interfaces"
+	"github.com/gongt/go/x/ifaces"
 )
 
 // TinyHash 计算给定字节序列的短哈希值(64-bit FNV-1a)
 //
 // 将数值使用[Base52Encode]编码为字符串
-func TinyHash[T interfaces.ByteSeq](content T) string {
+func TinyHash[T ifaces.ByteSeq](content T) string {
 	h := fnv.New64a()
 	h.Write([]byte(content))
 	return Base52Encode(h.Sum64())

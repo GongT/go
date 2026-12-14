@@ -11,8 +11,8 @@ import (
 	"github.com/goforj/godump"
 	"github.com/gongt/go/cmd/container-tool/internal/bus"
 	"github.com/gongt/go/internal/myenv"
-	"github.com/gongt/go/pkg/logger"
 	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/logger"
 	"github.com/gongt/go/x/system/fpath"
 )
 
@@ -131,11 +131,11 @@ func CreateContext() (*ExecuteContext, error) {
 	// 首先判断是否是unit
 	uName, _ := popEnv("UNIT_NAME") // 最强的证据: 环境变量中存在 UNIT_NAME 且非空
 	if uName == "" {
-		logger.DLogF("systemd", "UNIT_NAME 环境变量缺失")
+		logger.Error("UNIT_NAME 环境变量缺失")
 		// 其次 SYSTEMD_EXEC_PID 等于自身
 		sdExecPid, ok := lookupEnvNum("SYSTEMD_EXEC_PID")
 		myPid := os.Getpid()
-		logger.DLogF("systemd", "SYSTEMD_EXEC_PID: %d, 当前进程: %d", sdExecPid, myPid)
+		logger.Errorf("SYSTEMD_EXEC_PID: %d, 当前进程: %d", sdExecPid, myPid)
 		if ok && sdExecPid == myPid {
 			var err error
 			instance.IsControlProcess = true
@@ -148,13 +148,13 @@ func CreateContext() (*ExecuteContext, error) {
 			if uName == "" {
 				return instance, errors.NewAnonymous("获取 unit 名称为空")
 			}
-			logger.DLogF("systemd", "获取到 unit 名称: %s", uName)
+			logger.Errorf("获取到 unit 名称: %s", uName)
 		} else {
-			logger.DLogF("systemd", "当前进程不是控制进程，认为当前程序不是systemd服务")
+			logger.Error("当前进程不是控制进程，认为当前程序不是systemd服务")
 			return instance, nil
 		}
 	} else {
-		logger.DLogF("systemd", "UNIT_NAME 环境变量: %s", uName)
+		logger.Errorf("UNIT_NAME 环境变量: %s", uName)
 	}
 
 	instance.IsSystemd = true

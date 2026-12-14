@@ -22,6 +22,12 @@ type Path struct {
 	canonicalizeCache string
 }
 
+func Make(path string) Path {
+	return Path{
+		value: path,
+	}
+}
+
 // 创建一个新的路径对象
 func New(ps ...string) *Path {
 	p := strings.Join(ps, "/")

@@ -8,8 +8,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/gongt/go/pkg/interfaces"
-	"github.com/gongt/go/pkg/reflection"
+	"github.com/gongt/go/x/ifaces"
 )
 
 type ErrorAction int
@@ -92,9 +91,7 @@ func (b *AnyBuilder) UnIndent() {
 
 func (b *AnyBuilder) Print(args ...any) {
 	for _, element := range args {
-		ptr := reflection.IndirectAny(element)
-
-		switch v := ptr.(type) {
+		switch v := element.(type) {
 		case []byte:
 			b.writeString(string(v))
 		case string:
@@ -123,7 +120,7 @@ func (b *AnyBuilder) Print(args ...any) {
 				switch v := v.(type) {
 				case fmt.Stringer:
 					b.writeString(v.String())
-				case interfaces.StringerE:
+				case ifaces.StringerE:
 					if str, err := v.String(); err != nil {
 						b.onError(err)
 					} else {
@@ -144,11 +141,6 @@ func (b *AnyBuilder) Print(args ...any) {
 			}
 		}
 	}
-}
-
-func (b *AnyBuilder) PrintLine(s ...any) {
-	b.Print(s...)
-	b.writeString("\n")
 }
 
 func (b *AnyBuilder) Format(format string, args ...any) {

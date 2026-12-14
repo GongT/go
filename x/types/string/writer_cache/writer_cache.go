@@ -4,26 +4,26 @@ import (
 	"io"
 
 	"github.com/gongt/go/internal/myenv"
-	"github.com/gongt/go/pkg/interfaces"
+	"github.com/gongt/go/x/ifaces"
 )
 
-var _ interfaces.ModernWriter = (*WriteEvent)(nil)
+var _ ifaces.ModernWriter = (*WriteEvent)(nil)
 
 type WriteEvent struct {
-	target interfaces.ModernWriter
+	target ifaces.ModernWriter
 
 	onWrite func()
 	dirty   bool
 }
 
-func New(target interfaces.ModernWriter, onWrite func()) *WriteEvent {
+func New(target ifaces.ModernWriter, onWrite func()) *WriteEvent {
 	r := &WriteEvent{}
 	r.RouteTo(target, onWrite)
 	return r
 }
 
 // 重置缓存为干净状态
-func (cw *WriteEvent) RouteTo(target interfaces.ModernWriter, onWrite func()) {
+func (cw *WriteEvent) RouteTo(target ifaces.ModernWriter, onWrite func()) {
 	if cw.target != nil || cw.onWrite != nil {
 		panic("WriteEvent: RouteTo 只能调用一次")
 	}
@@ -44,7 +44,7 @@ func (cw *WriteEvent) Reset() {
 	cw.dirty = false
 }
 
-// Write implements [interfaces.ModernWriter].
+// Write implements [ifaces.ModernWriter].
 func (cw *WriteEvent) Write(p []byte) (n int, err error) {
 	if cw.target == nil {
 		return -1, io.EOF
@@ -53,7 +53,7 @@ func (cw *WriteEvent) Write(p []byte) (n int, err error) {
 	return cw.target.Write(p)
 }
 
-// WriteByte implements [interfaces.ModernWriter].
+// WriteByte implements [ifaces.ModernWriter].
 func (cw *WriteEvent) WriteByte(c byte) error {
 	if cw.target == nil {
 		return io.EOF
@@ -62,7 +62,7 @@ func (cw *WriteEvent) WriteByte(c byte) error {
 	return cw.target.WriteByte(c)
 }
 
-// WriteRune implements [interfaces.ModernWriter].
+// WriteRune implements [ifaces.ModernWriter].
 func (cw *WriteEvent) WriteRune(r rune) (n int, err error) {
 	if cw.target == nil {
 		return -1, io.EOF
@@ -71,7 +71,7 @@ func (cw *WriteEvent) WriteRune(r rune) (n int, err error) {
 	return cw.target.WriteRune(r)
 }
 
-// WriteString implements [interfaces.ModernWriter].
+// WriteString implements [ifaces.ModernWriter].
 func (cw *WriteEvent) WriteString(s string) (n int, err error) {
 	if cw.target == nil {
 		return -1, io.EOF

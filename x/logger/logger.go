@@ -16,6 +16,11 @@ import (
 )
 
 const (
+	LevelDebug slog.Level = slog.LevelDebug
+	LevelInfo  slog.Level = slog.LevelInfo
+	LevelWarn  slog.Level = slog.LevelWarn
+	LevelError slog.Level = slog.LevelError
+
 	// LevelTrace 是低于 slog.LevelDebug 的跟踪级别。
 	LevelTrace slog.Level = slog.LevelDebug - 4
 	// LevelSpecial 是绕过普通级别过滤的特殊级别。
@@ -44,8 +49,6 @@ type Logger struct {
 	runtime        *runtimeState
 	file           *trackedFile
 	handler        slog.Handler
-	consoleVar     *slog.LevelVar
-	fileVar        *slog.LevelVar
 	consoleEnabled *atomic.Bool
 	lastMu         sync.Mutex
 	lastErr        error
@@ -53,11 +56,14 @@ type Logger struct {
 
 // loggerNode 保存日志实例的身份、标签继承关系和标签覆盖状态。
 type loggerNode struct {
-	id       uint64
-	parent   *loggerNode
-	tag      string
-	runtime  *runtimeState
-	override atomic.Int32
+	id           uint64
+	parent       *loggerNode
+	levelParent  *loggerNode
+	tag          string
+	runtime      *runtimeState
+	override     atomic.Int32
+	consoleLevel atomic.Pointer[slog.Level]
+	fileLevel    atomic.Pointer[slog.Level]
 }
 
 const (
@@ -103,6 +109,7 @@ func Init(options ...Option) error {
 	}
 	global.runtime = rt
 	global.logger = newLogger(rt, nil, cfg.tag, nil)
+	global.logger.node.setLevels(cfg)
 	global.initialized = true
 	global.logger.EnableTag() // 默认情况下，包级日志忽略 DEBUG 强制启用
 	global.logger.Debug(fmt.Sprintf("日志创建成功 | %s", rt.mainFile.path))
@@ -161,26 +168,24 @@ func Create(options ...Option) (*Logger, error) {
 	if err != nil {
 		return nil, err
 	}
-	consoleVar := new(slog.LevelVar)
-	fileVar := new(slog.LevelVar)
-	consoleVar.Set(cfg.consoleLevel)
-	fileVar.Set(cfg.fileLevel)
 	consoleEnabled := new(atomic.Bool)
 	consoleEnabled.Store(cfg.consoleEnable)
-	logger := newLoggerConfigured(base.runtime, nil, cfg.tag, file, consoleVar, fileVar, consoleEnabled, nil)
-	global.logger.Debug(fmt.Sprintf("日志创建成功 | %s", file.path))
+	logger := newLoggerConfigured(base.runtime, nil, base.node, cfg.tag, file, consoleEnabled, nil)
+	logger.node.setLevels(cfg)
+
+	global.logger.Trace(fmt.Sprintf("日志创建成功 | %s", file.path)) // 所有日志创建都在主日志中记录
 	return logger, nil
 }
 
 func newLogger(rt *runtimeState, parent *loggerNode, tag string, handler slog.Handler) *Logger {
 	if rt == nil {
-		return newLoggerConfigured(nil, parent, tag, nil, nil, nil, nil, handler)
+		return newLoggerConfigured(nil, parent, parent, tag, nil, nil, handler)
 	}
-	return newLoggerConfigured(rt, parent, tag, rt.mainFile, &rt.consoleVar, &rt.fileVar, &rt.consoleEnabled, handler)
+	return newLoggerConfigured(rt, parent, parent, tag, rt.mainFile, &rt.consoleEnabled, handler)
 }
 
-func newLoggerConfigured(rt *runtimeState, parent *loggerNode, tag string, file *trackedFile, consoleVar, fileVar *slog.LevelVar, consoleEnabled *atomic.Bool, handler slog.Handler) *Logger {
-	node := &loggerNode{id: nextNodeID.Add(1), parent: parent, tag: tag, runtime: rt}
+func newLoggerConfigured(rt *runtimeState, parent, levelParent *loggerNode, tag string, file *trackedFile, consoleEnabled *atomic.Bool, handler slog.Handler) *Logger {
+	node := &loggerNode{id: nextNodeID.Add(1), parent: parent, levelParent: levelParent, tag: tag, runtime: rt}
 	fullTag := tag
 	if parent != nil && parent.tag != "" && tag != "" {
 		fullTag = parent.tag + ":" + tag
@@ -189,15 +194,13 @@ func newLoggerConfigured(rt *runtimeState, parent *loggerNode, tag string, file 
 	}
 	node.tag = fullTag
 	if handler == nil && rt != nil {
-		handler = rt.newHandler(node, file, consoleVar, fileVar, consoleEnabled)
+		handler = rt.newHandler(node, file, consoleEnabled)
 	}
 	return &Logger{
 		node:           node,
 		runtime:        rt,
 		file:           file,
 		handler:        handler,
-		consoleVar:     consoleVar,
-		fileVar:        fileVar,
 		consoleEnabled: consoleEnabled,
 	}
 }
@@ -207,7 +210,7 @@ func (l *Logger) Extend(tag string) *Logger {
 	if l == nil {
 		return nil
 	}
-	return newLoggerConfigured(l.runtime, l.node, tag, l.file, l.consoleVar, l.fileVar, l.consoleEnabled, nil)
+	return newLoggerConfigured(l.runtime, l.node, l.node, tag, l.file, l.consoleEnabled, nil)
 }
 
 // With 返回附加结构化属性的新日志对象，不修改当前对象。
@@ -217,7 +220,7 @@ func (l *Logger) With(args ...any) *Logger {
 	}
 	clone := &Logger{
 		node: l.node, runtime: l.runtime, file: l.file,
-		consoleVar: l.consoleVar, fileVar: l.fileVar, consoleEnabled: l.consoleEnabled,
+		consoleEnabled: l.consoleEnabled,
 	}
 	if l.handler != nil {
 		clone.handler = l.handler.WithAttrs(slogArgsToAttrs(args))
@@ -232,7 +235,7 @@ func (l *Logger) WithGroup(name string) *Logger {
 	}
 	clone := &Logger{
 		node: l.node, runtime: l.runtime, file: l.file,
-		consoleVar: l.consoleVar, fileVar: l.fileVar, consoleEnabled: l.consoleEnabled,
+		consoleEnabled: l.consoleEnabled,
 	}
 	if l.handler != nil {
 		clone.handler = l.handler.WithGroup(name)
@@ -535,15 +538,17 @@ func (l *Logger) controller() *consoleController {
 
 // Set 动态更新级别或控制台启用状态；路径、标签和保留策略只能初始化时设置。
 func (l *Logger) Set(options ...Option) error {
-	if l == nil || l.runtime == nil || l.consoleVar == nil || l.fileVar == nil || l.consoleEnabled == nil {
+	if l == nil || l.runtime == nil || l.node == nil || l.consoleEnabled == nil {
 		return ErrNotInitialized
 	}
 	if l.runtime.isClosingOrClosed() {
 		return ErrClosed
 	}
 	cfg := l.runtime.configSnapshot()
-	cfg.consoleLevel = l.consoleVar.Level()
-	cfg.fileLevel = l.fileVar.Level()
+	cfg.consoleMode = levelUnchanged
+	cfg.fileMode = levelUnchanged
+	cfg.consoleLevel, _ = l.ConsoleLevel()
+	cfg.fileLevel, _ = l.FileLevel()
 	cfg.consoleEnable = l.consoleEnabled.Load()
 	original := cfg
 	for _, option := range options {
@@ -557,17 +562,50 @@ func (l *Logger) Set(options ...Option) error {
 	if cfg.store != original.store || cfg.tag != original.tag || cfg.retention != original.retention {
 		return errors.NewAnonymous("存储路径、标签和保留策略只能在初始化时设置")
 	}
-	l.consoleVar.Set(cfg.consoleLevel)
-	l.fileVar.Set(cfg.fileLevel)
+	l.node.setLevels(cfg)
 	l.consoleEnabled.Store(cfg.consoleEnable)
-	if l.consoleVar == &l.runtime.consoleVar || l.fileVar == &l.runtime.fileVar || l.consoleEnabled == &l.runtime.consoleEnabled {
-		l.runtime.mu.Lock()
-		l.runtime.config.consoleLevel = l.runtime.consoleVar.Level()
-		l.runtime.config.fileLevel = l.runtime.fileVar.Level()
-		l.runtime.config.consoleEnable = l.runtime.consoleEnabled.Load()
-		l.runtime.mu.Unlock()
-	}
 	return nil
+}
+
+func (n *loggerNode) setLevels(cfg config) {
+	switch cfg.consoleMode {
+	case levelSet:
+		n.consoleLevel.Store(&cfg.consoleLevel)
+	case levelInherit:
+		n.consoleLevel.Store(nil)
+	}
+	switch cfg.fileMode {
+	case levelSet:
+		n.fileLevel.Store(&cfg.fileLevel)
+	case levelInherit:
+		n.fileLevel.Store(nil)
+	}
+}
+
+func (n *loggerNode) level(console bool) (slog.Level, bool) {
+	for current := n; current != nil; current = current.levelParent {
+		var level *slog.Level
+		if console {
+			level = current.consoleLevel.Load()
+		} else {
+			level = current.fileLevel.Load()
+		}
+		if level != nil {
+			return *level, current == n
+		}
+	}
+	if console {
+		return n.runtime.consoleVar.Level(), false
+	}
+	return n.runtime.fileVar.Level(), false
+}
+
+func (l *Logger) ConsoleLevel() (slog.Level, bool) {
+	return l.node.level(true)
+}
+
+func (l *Logger) FileLevel() (slog.Level, bool) {
+	return l.node.level(false)
 }
 
 // Close 关闭该实例所属的共享运行时及其所有日志文件。

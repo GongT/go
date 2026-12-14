@@ -7,10 +7,10 @@ import (
 	"strings"
 
 	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/errors/errfmt/internal/color_builder"
 	"github.com/gongt/go/x/errors/internal"
 	"github.com/gongt/go/x/errors/internal/iterator"
 	"github.com/gongt/go/x/errors/stacktrace"
-	"github.com/gongt/go/x/types/string/color_builder"
 	CSI "github.com/gongt/go/x/types/string/csi"
 	"github.com/gongt/go/x/types/string/strtools"
 )

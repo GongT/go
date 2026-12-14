@@ -114,7 +114,7 @@ func (ip *IPath) SetBaseSurround(prefix, suffix string) *IPath {
 	return &IPath{value: ip.value.Clone().SetBaseSurround(prefix, suffix)}
 }
 
-// deprecated: use SetBase instead
+// Deprecated: use SetBase instead
 func (ip *IPath) SetFilename(suffix string) *IPath {
 	return &IPath{value: ip.value.Clone().SetBase(suffix)}
 }

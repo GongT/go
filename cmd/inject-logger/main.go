@@ -5,7 +5,7 @@ import (
 
 	"github.com/gongt/go/internal/myenv"
 	"github.com/gongt/go/pkg/signals"
-	"github.com/gongt/go/pkg/source_code/codegen"
+	"github.com/gongt/go/tools/codegen"
 )
 
 const MAGIC_STRING = "9ed0de76-4d48-4068-b392-a152cd6d3ab1"

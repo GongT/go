@@ -8,7 +8,7 @@ import (
 	"github.com/gongt/go/internal/myenv"
 )
 
-// 可以并发访问的[bytes.Buffer]，读写不能同时进行
+// 可以并发访问的 [bytes.Buffer]
 type Buffer struct {
 	buff bytes.Buffer
 

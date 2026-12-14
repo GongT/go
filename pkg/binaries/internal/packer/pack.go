@@ -6,7 +6,6 @@ import (
 	"io"
 
 	"github.com/gongt/go/pkg/binaries/internal/endian"
-	"github.com/gongt/go/pkg/interfaces"
 )
 
 type Packer interface {

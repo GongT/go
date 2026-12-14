@@ -15,9 +15,19 @@ type config struct {
 	tag           string
 	consoleLevel  slog.Level
 	fileLevel     slog.Level
+	consoleMode   levelMode
+	fileMode      levelMode
 	retention     int
 	consoleEnable bool
 }
+
+type levelMode uint8
+
+const (
+	levelUnchanged levelMode = iota
+	levelSet
+	levelInherit
+)
 
 // ConsoleEnabled 设置控制台输出是否启用。
 func ConsoleEnabled(enabled bool) Option {
@@ -59,6 +69,7 @@ func Console(level slog.Leveler) Option {
 			return errors.NewAnonymous("控制台日志级别不能为空")
 		}
 		cfg.consoleLevel = level.Level()
+		cfg.consoleMode = levelSet
 		return nil
 	}
 }
@@ -70,6 +81,21 @@ func File(level slog.Leveler) Option {
 			return errors.NewAnonymous("文件日志级别不能为空")
 		}
 		cfg.fileLevel = level.Level()
+		cfg.fileMode = levelSet
+		return nil
+	}
+}
+
+func InheritConsole() Option {
+	return func(cfg *config) error {
+		cfg.consoleMode = levelInherit
+		return nil
+	}
+}
+
+func InheritFile() Option {
+	return func(cfg *config) error {
+		cfg.fileMode = levelInherit
 		return nil
 	}
 }

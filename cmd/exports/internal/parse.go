@@ -12,8 +12,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/gongt/go/pkg/iterator"
-	sourcecode "github.com/gongt/go/pkg/source_code"
-	"github.com/gongt/go/pkg/source_code/codegen"
+	"github.com/gongt/go/tools/codegen"
+	sourcecode "github.com/gongt/go/x/sourcecode"
 	"github.com/gongt/go/x/system/fpath"
 )
 

@@ -6,12 +6,10 @@ import (
 	"strings"
 )
 
-// St 是一个位掩码，表示一个或多个 ANSI 转义码
-//
-// 其中低 32 位表示颜色值（其中的最高位表示颜色位数），
-// 高 32 位表示样式位
+// Deprecated: 已重写
 type St uint64
 
+// Deprecated: 已重写
 const (
 	Reset    St = 1 << 63                       // 重置其他bit
 	ResetAll St = Reset | 0xffff_ffff_0000_0000 // 重置所有样式和颜色
@@ -33,7 +31,7 @@ const (
 	Back   St = 1 << (14 + 32)    // 低位是背景色
 )
 
-// 设置如何解释低32位的颜色值，不支持古董8、16色
+// Deprecated: 已重写
 const (
 	Color8  St = 0       // 8-bit 索引颜色
 	Color24 St = 1 << 31 // 24-bit 真彩色
@@ -42,17 +40,17 @@ const (
 const COLOR_MASK St = 0x7fffffff            // 低31位1
 const STYLE_MASK St = 0x7fff_ffff_0000_0000 // 高32位除了最高位都是1
 
-// Fore + c
+// Deprecated: 已重写
 func Fg(c St) St {
 	return Fore | (c & COLOR_MASK)
 }
 
-// Back + c
+// Deprecated: 已重写
 func Bg(c St) St {
 	return Back | (c & COLOR_MASK)
 }
 
-// 真彩色值
+// Deprecated: 已重写
 func TC(r, g, b uint8) St {
 	return Color24 + St(uint64(r)<<16+uint64(g)<<8+uint64(b))
 }

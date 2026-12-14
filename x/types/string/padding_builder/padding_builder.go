@@ -5,6 +5,7 @@ import (
 	"strings"
 )
 
+// PaddingBuilder 是一个带缩进和填充功能的字符串构建器
 type PaddingBuilder struct {
 	sb strings.Builder
 

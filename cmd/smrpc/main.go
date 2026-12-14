@@ -6,7 +6,7 @@ import (
 	"github.com/gongt/go/internal/myenv"
 	"github.com/gongt/go/pkg/signals"
 	_ "github.com/gongt/go/pkg/smrpc/generate"
-	"github.com/gongt/go/pkg/source_code/codegen"
+	"github.com/gongt/go/tools/codegen"
 )
 
 // Link our local declaration to the target private function

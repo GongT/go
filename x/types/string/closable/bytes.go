@@ -5,11 +5,11 @@ import (
 	"io"
 
 	"github.com/gongt/go/internal/myenv"
-	"github.com/gongt/go/pkg/interfaces"
 	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/ifaces"
 )
 
-var _ interfaces.Closable = (*Buffer)(nil)
+var _ ifaces.Closable = (*Buffer)(nil)
 
 // 可以关闭的[bytes.Buffer]，关闭后所有写入操作都会返回错误，但仍然可以读取
 type Buffer struct {

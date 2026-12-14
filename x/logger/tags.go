@@ -9,6 +9,7 @@ import (
 	"github.com/gongt/go/x/errors"
 )
 
+// tagSettings 保存当前进程级 DEBUG 标签规则及其解析状态。
 var tagSettings = struct {
 	sync.RWMutex
 	raw      string

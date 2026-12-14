@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"io"
 
-	"github.com/gongt/go/pkg/interfaces"
 	"github.com/gongt/go/x/errors"
 	sharederrors "github.com/gongt/go/x/errors/shared"
 )

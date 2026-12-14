@@ -53,11 +53,12 @@ if err := logger.Set(logger.Console(slog.LevelInfo), logger.File(slog.LevelWarn)
 - 路径最后一段有扩展名时按文件处理，文件所在目录作为根目录，文件名用于本次运行的主日志；相对文件路径只接受单个文件名。
 - 相对目录路径会相对于默认日志根目录解析，且不能越出该目录。
 - 每次运行在根目录下创建 `0000-00-00 00:00:00` 格式的目录。
+- 创建运行目录时，根目录下的 `latest` 符号链接指向该目录；已有符号链接会更新，若 `latest` 是其他类型则初始化失败。复用 `LOGGER_RUN_DIR` 时不更新链接。
 - 时间戳目录冲突会返回错误，不会覆盖或自动改名。
 - `Retain(n)` 保留最近的 `n` 个旧运行目录，并始终保留本次运行目录。只清理名称符合精确时间戳格式的普通目录，不清理符号链接或其他目录。
 - logger 初始化成功后会设置 `LOGGER_RUN_DIR`。继承该变量的子进程复用相同运行目录，不再创建新的时间戳目录；子进程的 `Store` 仍决定日志文件名，绝对路径只取其文件名，未指定时使用 `main.jsonl`。
 
-用 `Create` 创建独立子日志。它使用当前运行目录，但拥有自己的文件、标签和控制台/文件级别：
+用 `Create` 创建独立子日志。它使用当前运行目录，但拥有自己的文件和标签，可分别覆盖控制台和文件级别：
 
 ```go
 requestLog, err := logger.Create(
@@ -77,6 +78,10 @@ requestLog.Info("请求完成", "status", 200)
 `Extend(tag)` 用于创建同一日志文件下的层级日志。子标签以冒号拼接，例如 `main:http`；冒号只是普通标签字符。扩展关系按实例身份记录，标签相同的独立实例不会互相影响。
 
 ## 级别、消息和属性
+
+控制台和文件级别分别继承：未设置自身级别时，`Extend` 创建的日志使用最近父级的对应级别，`Create` 创建的日志使用包级默认日志的对应级别；最终回退到初始化时的全局级别。父级的动态修改会立即影响未覆盖该级别的后代，不影响已覆盖的后代。`Create` 只继承级别，不继承默认日志的标签或捕获范围。
+
+`ConsoleLevel()` 和 `FileLevel()` 返回当前生效级别及 `ok`，`ok` 为 `true` 表示该级别由当前实例设置。使用 `Set(Console(...))` 或 `Set(File(...))` 分别设置覆盖；`Set(InheritConsole())` 或 `Set(InheritFile())` 清除对应覆盖并重新继承。`With` 和 `WithGroup` 创建的日志与原实例共享级别覆盖。
 
 可用方法为 `Trace`、`Debug`、`Info`、`Warn`、`Error`，以及对应的 `*Context` 方法。`LevelTrace` 是低于 `slog.LevelDebug` 的跟踪级别；`LevelSpecial` 仅供特殊消息处理，不应传给普通 `Log`。`Enabled(ctx, level)` 可检查指定级别是否会进入任一输出目标。`Log(ctx, level, message, args...)` 和 `LogAttrs(ctx, level, message, attrs...)` 提供通用结构化写入。
 
@@ -139,10 +144,11 @@ func clearScreen(requestLog *logger.Logger) error {
 
 当前只实现控制台和 JSON Lines 文件输出；systemd journal 尚未实现。实现只依赖标准库、第三方库，以及以下仓库内包：
 
-- `github.com/gongt/go/x/types/string/colors`
-- `github.com/gongt/go/pkg/terminal`
-- `github.com/gongt/go/pkg/types`
+- `github.com/gongt/go/x/types[/*]`
+- `github.com/gongt/go/x/terminal`
 - `github.com/gongt/go/x/errors[/*]`
+- `github.com/gongt/go/x/system/fpath`
+- `github.com/gongt/go/x/system/fsys`
 - `github.com/gongt/go/internal/myenv`
 
 测试使用 `internal/myenv.RedirectDebugTesting`。

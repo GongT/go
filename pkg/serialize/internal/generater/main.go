@@ -2,8 +2,8 @@ package generater
 
 import (
 	"github.com/gongt/go/internal/myenv"
-	sourcecode "github.com/gongt/go/pkg/source_code"
-	"github.com/gongt/go/pkg/source_code/codegen"
+	"github.com/gongt/go/tools/codegen"
+	sourcecode "github.com/gongt/go/x/sourcecode"
 )
 
 func SerializeGeneratorMain(env codegen.GeneratorEnvironment) {

@@ -4,7 +4,7 @@ import (
 	"log"
 
 	"github.com/gongt/go/internal/myenv"
-	"github.com/gongt/go/pkg/source_code/codegen"
+	"github.com/gongt/go/tools/codegen"
 )
 
 func RunMain(env codegen.GeneratorEnvironment) {

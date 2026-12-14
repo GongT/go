@@ -1,9 +1,9 @@
 package CSI
 
-// CSR 256色
+// Deprecated: 已重写
 type CI = St
 
-// 部分有名的颜色
+// Deprecated: 已重写
 const (
 	/* 深色 */
 

@@ -2,6 +2,7 @@ package logger
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 )
 
@@ -92,3 +93,33 @@ func Special(message SpecialMessage) error {
 
 // LastError 返回包级默认日志实例最近一次便捷日志调用的错误。
 func LastError() error { return Default().LastError() }
+
+// Deprecated: Trace(fmt.Sprintf(...))
+func Tracef(message string, args ...any) {
+	Default().logConvenience(context.Background(), LevelTrace, fmt.Sprintf(message, args...), callerPC(3))
+}
+
+// Deprecated: Debug(fmt.Sprintf(...))
+func Debugf(message string, args ...any) {
+	Default().logConvenience(context.Background(), slog.LevelDebug, fmt.Sprintf(message, args...), callerPC(3))
+}
+
+// Deprecated: Info(fmt.Sprintf(...))
+func Infof(message string, args ...any) {
+	Default().logConvenience(context.Background(), slog.LevelInfo, fmt.Sprintf(message, args...), callerPC(3))
+}
+
+// Deprecated: Error(fmt.Sprintf(...))
+func Errorf(message string, args ...any) {
+	Default().logConvenience(context.Background(), slog.LevelError, fmt.Sprintf(message, args...), callerPC(3))
+}
+
+// Deprecated: Fatal(fmt.Sprintf(...))
+func Fatalf(message string, args ...any) {
+	Default().logConvenience(context.Background(), slog.LevelError, fmt.Sprintf(message, args...), callerPC(3))
+}
+
+// Deprecated: Warn(fmt.Sprintf(...))
+func Warnf(message string, args ...any) {
+	Default().logConvenience(context.Background(), slog.LevelWarn, fmt.Sprintf(message, args...), callerPC(3))
+}

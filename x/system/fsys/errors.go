@@ -15,10 +15,13 @@ func NewFileSystemError[T fpath.PathLike](op string, file T) errors.EE {
 }
 
 func WrapFileSystemError[T fpath.PathLike](err error, file T) errors.EE {
-	if e, ok := err.(*os.PathError); ok {
-		return ErrFileSystem.Wrap(e, e.Op, e.Path).WithDetails("path", e.Path)
+	if err == nil {
+		return nil
 	}
-	return ErrFileSystem.New(err, file).WithDetails("path", file)
+	if e, ok := err.(*os.PathError); ok {
+		return errors.ExtendWith(e, ErrFileSystem, e.Op).WithDetails("path", e.Path)
+	}
+	return errors.ExtendWith(err, ErrFileSystem, "非文件操作").WithDetails("path", file)
 }
 
 func WrapFileSystemErrorM[T fpath.PathLike](err error, message string, file T) errors.EE {
