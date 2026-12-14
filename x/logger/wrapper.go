@@ -94,7 +94,7 @@ func LogE(ctx context.Context, level slog.Level, message any, args ...any) error
 	return core.LogAtE(ctx, level, message, callerPC(0), args...)
 }
 
-// Log 按指定级别向默认日志写入消息和属性，不返回格式化或输出错误。
+// Log 按指定级别向默认日志写入消息和属性；需要处理错误时可使用 [LogE]。
 func Log(ctx context.Context, level slog.Level, message any, args ...any) {
 	core.LogAt(ctx, level, message, callerPC(0), args...)
 }
@@ -142,7 +142,7 @@ func Errorf(message string, args ...any) {
 	core.LogAt(context.Background(), LevelError, fmt.Sprintf(message, args...), callerPC(0))
 }
 
-// Fatalf 格式化消息并以错误级别写入默认日志，不会退出进程。
+// Fatalf 格式化消息并以错误级别写入默认日志，程序继续执行。
 //
 // Deprecated: 请使用 Error(fmt.Sprintf(...))。
 func Fatalf(message string, args ...any) {

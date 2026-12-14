@@ -309,13 +309,13 @@ func (l *Logger) logE(ctx context.Context, level slog.Level, message any, pc uin
 	return nil
 }
 
-// Log 按指定级别写入日志，不返回格式化或输出错误。
+// Log 按指定级别写入日志；需要处理错误时可使用 [Logger.LogE]。
 func (l *Logger) Log(ctx context.Context, level slog.Level, message any, args ...any) {
 	l.logConvenience(ctx, level, message, callerPC(3), args...)
 }
 
 func (l *Logger) logConvenience(ctx context.Context, level slog.Level, message any, pc uintptr, args ...any) {
-	// 与 slog 的便捷方法一致，不返回或保存写入错误。
+	// 与 slog 的便捷方法保持一致；需要处理错误时可使用 LogE。
 	_ = l.logE(ctx, level, message, pc, args...)
 }
 

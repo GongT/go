@@ -22,6 +22,9 @@ This repository is my Go monorepo project, contains multiple Go packages and CLI
 - Write developer-facing and user-facing and testing error messages in Simplified Chinese.
 - Always write comments in test file, explaining the purpose for each block of test (not every assert).
 - Do not write useless comments like `// 处理错误`, `// 检查arg参数是否为nil`
+- Describe implemented behavior rather than listing absent or unimplemented features. Keep important behavioral constraints, safety information, and explanations for intentionally ignored errors.
+	- When the user asked you to remove some logic or you delete unused code, never write comment about that deletion or movement, comments should looks like the code has never been edited.
+	- Describe the code, not the modifications.
 - Package public APIs should have one line description, argument and return value description. for example:
 	```go
 	// ExampleFunction 一行简短说明
