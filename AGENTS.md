@@ -16,12 +16,23 @@ This repository is my Go monorepo project, contains multiple Go packages and CLI
 	- Add `myenv.RedirectDebugTesting(t)` statement at the beginning of each Test function.
 	- Use same package name for test files as the package being tested, not `<package>_test`.
 
-## Comment And Error Message Localization
+## Error Message Localization, Comments
 
 - Write code comments in Simplified Chinese.
-- Don't write comments in code file if the user is not asked for them. 
-	- But always write comments in test file, explaining the purpose for each block of test (not every assert).
 - Write developer-facing and user-facing and testing error messages in Simplified Chinese.
+- Always write comments in test file, explaining the purpose for each block of test (not every assert).
+- Do not write useless comments like `// 处理错误`, `// 检查arg参数是否为nil`
+- Package public APIs should have one line description, argument and return value description. for example:
+	```go
+	// ExampleFunction 一行简短说明
+	//
+	// 如果函数非常复杂，在此说明
+	//   - arg1: 复杂参数说明
+	//
+	// 返回文件是否存在
+	func ExampleFunction(arg1 some_type, override bool) (bool, error) {}
+	```
+	private APIs may not require the same level of documentation as public APIs.
 - Keep logging and error text concise, actionable, and context-rich.
 - Do not translate or modify third-party error strings when wrapping; preserve original errors with `%w` and add Chinese context around them. Never use `%s` or `%v` for errors.
 - But never use non-ansi characters in identifiers.
@@ -35,6 +46,9 @@ This repository is my Go monorepo project, contains multiple Go packages and CLI
 - When focusing on one CLI tool, prevent run compile and testing for unrelated packages, ignore any error for them.
 - This project not focus on performance optimization.
 	- Prefer multiple simple loops over complex nested loops, deeply recursive, or complex logic in a single block. Even if it wastes some memory.
+- Only allow one `type ... struct{}` with methods in a single file. `func`, `interface` and struct without methods does not have this restriction.
+- Only allow one `func init()` at package level, and it should be in a dedicated file, typically named `init.go`.
+- Private APIs is prefer to be placed inside a `internal` package.
 
 ## Example Patterns
 

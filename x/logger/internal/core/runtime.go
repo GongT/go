@@ -1,6 +1,8 @@
-package logger
+package core
 
 import (
+	"bytes"
+	"compress/gzip"
 	"context"
 	stderrors "errors"
 	"fmt"
@@ -16,14 +18,18 @@ import (
 
 	"github.com/gongt/go/internal/myenv"
 	"github.com/gongt/go/x/errors"
+	consolehandler "github.com/gongt/go/x/logger/internal/console"
+	filehandler "github.com/gongt/go/x/logger/internal/file"
+	"github.com/gongt/go/x/logger/internal/shared"
 	"github.com/gongt/go/x/system/fpath"
 	"github.com/gongt/go/x/system/fsys"
 )
 
 // trackedFile 保存运行时负责关闭的日志文件及其路径。
 type trackedFile struct {
-	file *os.File
-	path string
+	file       *os.File
+	path       string
+	compressed bool
 }
 
 // runtimeState 管理本次启动的文件、动态级别、控制台协调器和关闭状态。
@@ -63,7 +69,25 @@ func (w lockedFileWriter) Write(data []byte) (int, error) {
 	if w.runtime.closed || w.runtime.closing && !w.allowClosing {
 		return 0, ErrClosed
 	}
-	return w.file.file.Write(data)
+	if !w.file.compressed {
+		return w.file.file.Write(data)
+	}
+	var compressed bytes.Buffer
+	writer := gzip.NewWriter(&compressed)
+	if _, err := writer.Write(data); err != nil {
+		return 0, errors.Extend(err, "压缩日志失败，路径=%s", w.file.path)
+	}
+	if err := writer.Close(); err != nil {
+		return 0, errors.Extend(err, "完成日志压缩失败，路径=%s", w.file.path)
+	}
+	n, err := w.file.file.Write(compressed.Bytes())
+	if err != nil {
+		return 0, errors.Extend(err, "写入压缩日志失败，路径=%s", w.file.path)
+	}
+	if n != compressed.Len() {
+		return 0, errors.Extend(io.ErrShortWrite, "写入压缩日志不完整，路径=%s", w.file.path)
+	}
+	return len(data), nil
 }
 
 func newRuntime(cfg config) (*runtimeState, error) {
@@ -247,7 +271,11 @@ func (rt *runtimeState) openFile(path string) (*trackedFile, error) {
 	if err != nil {
 		return nil, errors.Extend(err, "打开日志文件失败，路径=%s", path)
 	}
-	tracked := &trackedFile{file: file, path: path}
+	tracked := &trackedFile{
+		file:       file,
+		path:       path,
+		compressed: fpath.New(path).Base().Ext() == ".gz",
+	}
 	rt.mu.Lock()
 	if rt.closed || rt.closing {
 		rt.mu.Unlock()
@@ -331,25 +359,26 @@ func pruneRunDirectories(root string, retention int, current string) error {
 }
 
 func (rt *runtimeState) newHandler(node *loggerNode, file *trackedFile, consoleEnabled *atomic.Bool) slog.Handler {
-	fileHandler := guardedHandler{handler: slog.NewJSONHandler(lockedFileWriter{runtime: rt, file: file}, &slog.HandlerOptions{
-		AddSource: true,
-		Level:     nodeLevel{node: node},
-		ReplaceAttr: func(groups []string, attr slog.Attr) slog.Attr {
-			if attr.Key == slog.LevelKey {
-				if value, ok := attr.Value.Any().(slog.Level); ok {
-					attr.Value = slog.StringValue(levelName(value))
-				}
-			}
-			return attr
+	state := shared.State{
+		Tag: node.tag,
+		Level: func(console bool) slog.Level {
+			level, _ := node.level(console)
+			return level
 		},
-	})}
-	return &routingHandler{
-		node:           node,
-		runtime:        rt,
-		file:           fileHandler,
-		console:        &consoleHandler{node: node, tag: node.tag, controller: rt.console},
-		consoleEnabled: consoleEnabled,
+		TagEnabled:     func() bool { return tagEnabledFor(node) },
+		ConsoleEnabled: consoleEnabled.Load,
+		Check: func() error {
+			if rt.isClosingOrClosed() {
+				return ErrClosed
+			}
+			return nil
+		},
 	}
+	fileHandler := filehandler.New(state, lockedFileWriter{runtime: rt, file: file})
+	consoleHandler := consolehandler.New(state, func(data []byte) error {
+		return rt.console.write(node, data)
+	})
+	return slog.NewMultiHandler(fileHandler, consoleHandler)
 }
 
 func (rt *runtimeState) configSnapshot() config {
@@ -396,7 +425,8 @@ func (rt *runtimeState) close() error {
 	if len(captures) > 0 && rt.mainFile != nil {
 		record := slog.NewRecord(time.Now(), slog.LevelError, "关闭时刷新未完成的控制台捕获", 0)
 		record.AddAttrs(slog.Int("capture_count", len(captures)))
-		writer := slog.NewJSONHandler(lockedFileWriter{runtime: rt, file: rt.mainFile, allowClosing: true}, nil)
+		record.AddAttrs(slog.String("tag", rt.config.tag))
+		writer := slog.NewJSONHandler(lockedFileWriter{runtime: rt, file: rt.mainFile, allowClosing: true}, &slog.HandlerOptions{ReplaceAttr: shared.UnixTimeAttr})
 		if err := writer.Handle(context.TODO(), record); err != nil {
 			closeErrors = append(closeErrors, errors.Extend(err, "记录未完成捕获的关闭提示失败"))
 		}

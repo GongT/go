@@ -1,4 +1,4 @@
-package logger
+package core
 
 import (
 	"github.com/jessevdk/go-flags"

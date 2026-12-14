@@ -27,13 +27,16 @@ func main() {
 	defer logger.Close()
 
 	logger.Info("服务启动", "port", 8080)
+	slog.Info("标准 slog 使用相同配置", "port", 8080)
 	httpLog := logger.Extend("http")
 	httpLog.Debug(colors.Fmt("收到 %s 请求", "GET"), "path", "/health")
 	httpLog.Warn("请求状态异常", slog.Int("status", 503))
 }
 ```
 
-包级函数操作 `Default()` 返回的默认日志实例。推荐在首次写日志前调用 `Init`；如果先调用包级日志函数或 `Default`，默认实例会按默认设置懒初始化，之后再调用 `Init` 会得到 `ErrAlreadyInit`。
+包级函数操作 `Default()` 返回的默认日志实例。必须在首次调用本包日志函数或 `Default` 前调用 `Init`，才能让 `slog.Debug`、`slog.Info` 等标准包级函数使用本日志库。成功的 `Init` 会调用 `slog.SetDefault`；如果先调用本包函数或 `Default`，默认实例会按默认设置懒初始化，但不会修改 slog 默认实例，之后再调用 `Init` 会得到 `ErrAlreadyInit`。
+
+初始化后，标准 slog 包级函数使用默认实例的标签、级别和控制台捕获；`slog.With`、`WithGroup` 只添加属性或分组，不创建子标签。`slog.SetDefault` 也会将标准 `log` 包的默认输出接入日志处理器；初始化前保存的 `*slog.Logger` 不会自动切换。关闭后不恢复之前的 slog 默认实例。
 
 默认控制台最低级别为 `INFO`，详细文件最低级别为 `DEBUG`，默认保留 20 个旧运行目录。`ConsoleEnabled(false)` 或 `DisableConsole()` 可禁用控制台输出；使用 `Set` 可以动态调整控制台/文件级别和控制台启用状态：
 
@@ -43,7 +46,7 @@ if err := logger.Set(logger.Console(slog.LevelInfo), logger.File(slog.LevelWarn)
 }
 ```
 
-路径、标签和保留策略只能在初始化时设置。便捷日志方法不返回写入错误；如需处理错误，可使用 `LogE` 或 `LogAttrs`，也可用 `LastError` 查询最近一次便捷调用的错误。
+路径、标签和保留策略只能在初始化时设置。本包便捷日志方法不返回写入错误；如需处理错误，可使用 `LogE` 或 `LogAttrs`，也可用 `LastError` 查询最近一次本包便捷调用的错误。标准 slog 方法遵循标准库语义，会丢弃 handler 的写入错误，也不会更新本包的 `LastError`。
 
 ## 日志目录和子日志
 
@@ -51,6 +54,7 @@ if err := logger.Set(logger.Console(slog.LevelInfo), logger.File(slog.LevelWarn)
 
 - `Store` 路径最后一段没有扩展名时按目录处理，自动使用 `main.jsonl`；例如 `/var/log/my-app` 会在该目录下创建运行目录。
 - 路径最后一段有扩展名时按文件处理，文件所在目录作为根目录，文件名用于本次运行的主日志；相对文件路径只接受单个文件名。
+- 主日志或子日志文件以 `.gz` 结尾时自动使用 gzip 压缩，每条写入都是完整的 gzip 数据段，支持追加及写入期间读取；追加目标应是有效的 gzip 文件。
 - 相对目录路径会相对于默认日志根目录解析，且不能越出该目录。
 - 每次运行在根目录下创建 `0000-00-00 00:00:00` 格式的目录。
 - 创建运行目录时，根目录下的 `latest` 符号链接指向该目录；已有符号链接会更新，若 `latest` 是其他类型则初始化失败。复用 `LOGGER_RUN_DIR` 时不更新链接。
@@ -83,7 +87,7 @@ requestLog.Info("请求完成", "status", 200)
 
 `ConsoleLevel()` 和 `FileLevel()` 返回当前生效级别及 `ok`，`ok` 为 `true` 表示该级别由当前实例设置。使用 `Set(Console(...))` 或 `Set(File(...))` 分别设置覆盖；`Set(InheritConsole())` 或 `Set(InheritFile())` 清除对应覆盖并重新继承。`With` 和 `WithGroup` 创建的日志与原实例共享级别覆盖。
 
-可用方法为 `Trace`、`Debug`、`Info`、`Warn`、`Error`，以及对应的 `*Context` 方法。`LevelTrace` 是低于 `slog.LevelDebug` 的跟踪级别；`LevelSpecial` 仅供特殊消息处理，不应传给普通 `Log`。`Enabled(ctx, level)` 可检查指定级别是否会进入任一输出目标。`Log(ctx, level, message, args...)` 和 `LogAttrs(ctx, level, message, attrs...)` 提供通用结构化写入。
+可用方法为 `Trace`、`Debug`、`Info`、`Warn`、`Error`，以及对应的 `*Context` 方法。`LevelTrace` 是低于 `slog.LevelDebug` 的跟踪级别；`LevelSpecial` 用于特殊消息。`Enabled(ctx, level)` 可检查指定级别是否会进入任一输出目标。`Log(ctx, level, message, args...)` 和 `LogAttrs(ctx, level, message, attrs...)` 提供通用结构化写入。
 
 普通消息支持 `string`、`colors.ColorString`、`fmt.Stringer` 和 `colors.FormatterRecord`。其他类型会通过错误返回或 `LastError` 显式报告。属性使用 `slog` 的键值对或 `slog.Attr`：
 
@@ -95,11 +99,12 @@ requestLog.With("request_id", "abc").WithGroup("http").Info(
 )
 ```
 
-控制台输出格式为 `[tag][LEVEL] message key=value`；空标签时省略标签部分。TTY 且终端颜色可用时，`ColorString` 消息可以保留颜色；文件输出始终保存单色值。文件输出使用 JSON Lines，附带时间、级别和调用源。
+控制台输出格式为 `[tag][LEVEL] message key=value`；空标签时省略标签部分。TTY 且终端颜色可用时，`ColorString` 消息可以保留颜色；文件输出始终保存单色值。普通文件输出使用 JSON Lines，`time` 是 Unix 秒时间戳（整数），并附带级别和调用源；非空标签写入顶层 `tag` 字段。与标准 slog 一样，用户属性使用相同键时可能产生重复 JSON 键。顶层用户属性中同名的时间值也会转换为 Unix 秒，分组内的时间属性不受影响。
 
-标签过滤只作用于控制台，包括 `Special`；详细文件只受文件级别控制。`DEBUG` 是逗号分隔的通配规则，支持 `path.Match` 的 `*`、`?` 和字符组语法。`ApplyTags(value)` 可在运行时替换整组规则，`AppliedTags()` 返回当前值，`IsEnabled(tag)` 检查指定标签。
+普通日志的标签过滤只作用于控制台，详细文件只受文件级别控制；`Special` 的控制台和文件输出都受标签过滤。`DEBUG` 是逗号分隔的通配规则，支持 `path.Match` 的 `*`、`?` 和字符组语法。`ApplyTags(value)` 可在运行时替换整组规则，`AppliedTags()` 返回当前值，`IsEnabled(tag)` 检查指定标签。
 
 `EnableTag` 和 `DisableTag` 为当前实例及其后代设置手动覆盖；最近的实例覆盖优先，手动状态不会被 `ApplyTags` 改变。调用 `UseDefaultTag` 会清除当前实例的覆盖，使它重新采用全局规则。
+默认日志实例在初始化时显式启用标签，此覆盖也会影响通过 `Extend` 创建的子实例；子实例仍可单独覆盖。
 
 ## 控制台捕获和独占
 
@@ -136,7 +141,7 @@ func clearScreen(requestLog *logger.Logger) error {
 }
 ```
 
-有效 JSON 会嵌入特殊记录；无效 JSON 会作为普通字符串保存。文件记录包含标签和调用源。不要通过普通 `Log` 方法传入 `LevelSpecial`；该级别经过普通处理器时会触发保护性 panic。
+有效 JSON 会嵌入特殊记录；无效 JSON 会作为普通字符串保存。文件记录包含标签和调用源，不包含时间字段。特殊消息通过普通 handler 分发；也可使用 `Log` 或标准 `slog.Log` 传入 `LevelSpecial` 和字符串，此时字符串原样写入控制台，并作为文件消息（空字符串不写文件）；附加属性会被忽略。本包的 `Log`/`LogE` 也接受 `SpecialMessage`，分别使用其控制台和文件内容。
 
 ## 错误和关闭
 
@@ -145,7 +150,7 @@ func clearScreen(requestLog *logger.Logger) error {
 当前只实现控制台和 JSON Lines 文件输出；systemd journal 尚未实现。实现只依赖标准库、第三方库，以及以下仓库内包：
 
 - `github.com/gongt/go/x/types[/*]`
-- `github.com/gongt/go/x/terminal`
+- `github.com/gongt/go/x/system/terminal`
 - `github.com/gongt/go/x/errors[/*]`
 - `github.com/gongt/go/x/system/fpath`
 - `github.com/gongt/go/x/system/fsys`

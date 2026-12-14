@@ -1,4 +1,4 @@
-package logger
+package core
 
 import (
 	"sync"
@@ -9,7 +9,7 @@ import (
 // ClearScreen 表示清屏操作的特殊记录，只影响终端。
 type ClearScreen struct{}
 
-func (s ClearScreen) JsonFile() string { return "" }
+func (s ClearScreen) JsonFile() string { return "{\"type\":\"ClearScreen\"}" }
 func (s ClearScreen) Console() string  { return "\x1Bc" }
 
 // AlternateBuffer 表示切换到备用屏幕的特殊记录，只影响终端。

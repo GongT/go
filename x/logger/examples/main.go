@@ -4,6 +4,9 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
 
 	"github.com/gongt/go/x/logger"
 )
@@ -41,6 +44,28 @@ func main() {
 	}()
 
 	selected.run()
+
+	var file string
+	if strings.Contains(selected.store, ".") {
+		dir, base := filepath.Split(selected.store)
+		file = filepath.Join(dir, "latest", base)
+	} else {
+		file = filepath.Join(selected.store, "latest/main.jsonl")
+	}
+
+	fmt.Println("\n\n测试结束，日志文件路径:", file)
+	cmd := exec.Command("ls", "-Alh", "--dereference-command-line-symlink-to-dir", filepath.Dir(file))
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	cmd.Run()
+
+	data, err := os.ReadFile(file)
+	if err != nil {
+		fmt.Println("\n读取日志文件失败:", err)
+		return
+	}
+	fmt.Println("\n日志文件内容:")
+	fmt.Println(string(data))
 }
 
 func printUsage() {

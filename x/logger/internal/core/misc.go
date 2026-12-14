@@ -1,4 +1,4 @@
-package logger
+package core
 
 import (
 	"fmt"
@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/system/terminal"
 	"github.com/gongt/go/x/types/string/colors"
 )
 
@@ -29,6 +30,10 @@ func callerPC(skip int) uintptr {
 
 func runtimeNow() time.Time {
 	return time.Now()
+}
+
+func terminalColorEnabled() bool {
+	return !terminal.NO_COLOR
 }
 
 func attrsToArgs(attrs []slog.Attr) []any {
