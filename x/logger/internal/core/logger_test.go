@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -265,6 +266,8 @@ func TestSpecialBypassesLevelsAndWritesRawRecord(t *testing.T) {
 	logger := newLogger(rt, nil, "svc", nil)
 
 	// Special 绕过普通级别与序列化器，但仍受标签限制，并保留调用源信息。
+	_, _, specialLine, ok := runtime.Caller(0)
+	require.True(t, ok)
 	require.NoError(t, logger.Special(testSpecial{console: "\x1b[2J", file: `{"event":"clear"}`}))
 	assert.Equal(t, "\x1b[2J", output.String())
 	require.NoError(t, rt.close())
@@ -275,6 +278,7 @@ func TestSpecialBypassesLevelsAndWritesRawRecord(t *testing.T) {
 	assert.Equal(t, "SPECIAL", record["level"])
 	assert.Equal(t, map[string]any{"event": "clear"}, record["message"])
 	assert.Contains(t, record["source"].(map[string]any)["function"], "TestSpecialBypassesLevelsAndWritesRawRecord")
+	assert.Equal(t, float64(specialLine+2), record["source"].(map[string]any)["line"])
 }
 
 func TestSpecialUsesHandlerChain(t *testing.T) {

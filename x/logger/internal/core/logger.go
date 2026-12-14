@@ -275,7 +275,7 @@ func (l *Logger) Enabled(ctx context.Context, level slog.Level) bool {
 
 // LogE 按指定级别写入日志，并直接返回格式化或输出错误。
 func (l *Logger) LogE(ctx context.Context, level slog.Level, message any, args ...any) error {
-	return l.logE(ctx, level, message, callerPC(3), args...)
+	return l.logE(ctx, level, message, CallerPC(), args...)
 }
 
 func (l *Logger) logE(ctx context.Context, level slog.Level, message any, pc uintptr, args ...any) error {
@@ -311,7 +311,7 @@ func (l *Logger) logE(ctx context.Context, level slog.Level, message any, pc uin
 
 // Log 按指定级别写入日志；需要处理错误时可使用 [Logger.LogE]。
 func (l *Logger) Log(ctx context.Context, level slog.Level, message any, args ...any) {
-	l.logConvenience(ctx, level, message, callerPC(3), args...)
+	l.logConvenience(ctx, level, message, CallerPC(), args...)
 }
 
 func (l *Logger) logConvenience(ctx context.Context, level slog.Level, message any, pc uintptr, args ...any) {
@@ -321,57 +321,57 @@ func (l *Logger) logConvenience(ctx context.Context, level slog.Level, message a
 
 // Trace 写入跟踪级别日志。
 func (l *Logger) Trace(message any, args ...any) {
-	l.logConvenience(context.Background(), LevelTrace, message, callerPC(3), args...)
+	l.logConvenience(context.Background(), LevelTrace, message, CallerPC(), args...)
 }
 
 // Debug 写入调试级别日志。
 func (l *Logger) Debug(message any, args ...any) {
-	l.logConvenience(context.Background(), slog.LevelDebug, message, callerPC(3), args...)
+	l.logConvenience(context.Background(), slog.LevelDebug, message, CallerPC(), args...)
 }
 
 // Info 写入信息级别日志。
 func (l *Logger) Info(message any, args ...any) {
-	l.logConvenience(context.Background(), slog.LevelInfo, message, callerPC(3), args...)
+	l.logConvenience(context.Background(), slog.LevelInfo, message, CallerPC(), args...)
 }
 
 // Warn 写入警告级别日志。
 func (l *Logger) Warn(message any, args ...any) {
-	l.logConvenience(context.Background(), slog.LevelWarn, message, callerPC(3), args...)
+	l.logConvenience(context.Background(), slog.LevelWarn, message, CallerPC(), args...)
 }
 
 // Error 写入错误级别日志。
 func (l *Logger) Error(message any, args ...any) {
-	l.logConvenience(context.Background(), slog.LevelError, message, callerPC(3), args...)
+	l.logConvenience(context.Background(), slog.LevelError, message, CallerPC(), args...)
 }
 
 // TraceContext 使用指定上下文写入跟踪级别日志。
 func (l *Logger) TraceContext(ctx context.Context, message any, args ...any) {
-	l.logConvenience(ctx, LevelTrace, message, callerPC(3), args...)
+	l.logConvenience(ctx, LevelTrace, message, CallerPC(), args...)
 }
 
 // DebugContext 使用指定上下文写入调试级别日志。
 func (l *Logger) DebugContext(ctx context.Context, message any, args ...any) {
-	l.logConvenience(ctx, slog.LevelDebug, message, callerPC(3), args...)
+	l.logConvenience(ctx, slog.LevelDebug, message, CallerPC(), args...)
 }
 
 // InfoContext 使用指定上下文写入信息级别日志。
 func (l *Logger) InfoContext(ctx context.Context, message any, args ...any) {
-	l.logConvenience(ctx, slog.LevelInfo, message, callerPC(3), args...)
+	l.logConvenience(ctx, slog.LevelInfo, message, CallerPC(), args...)
 }
 
 // WarnContext 使用指定上下文写入警告级别日志。
 func (l *Logger) WarnContext(ctx context.Context, message any, args ...any) {
-	l.logConvenience(ctx, slog.LevelWarn, message, callerPC(3), args...)
+	l.logConvenience(ctx, slog.LevelWarn, message, CallerPC(), args...)
 }
 
 // ErrorContext 使用指定上下文写入错误级别日志。
 func (l *Logger) ErrorContext(ctx context.Context, message any, args ...any) {
-	l.logConvenience(ctx, slog.LevelError, message, callerPC(3), args...)
+	l.logConvenience(ctx, slog.LevelError, message, CallerPC(), args...)
 }
 
 // Special 写入绕过级别过滤的原始特殊消息；消息仍受标签规则控制。
 func (l *Logger) Special(message SpecialMessage) error {
-	return l.special(context.Background(), message, callerPC(3))
+	return l.special(context.Background(), message, CallerPC())
 }
 
 func (l *Logger) special(ctx context.Context, message SpecialMessage, pc uintptr) error {
@@ -557,7 +557,7 @@ func (l *Logger) Close() error {
 // LogAttrs 使用 slog.Attr 列表写入结构化日志，并直接返回输出错误。
 func (l *Logger) LogAttrs(ctx context.Context, level slog.Level, message any, attrs ...slog.Attr) error {
 	args := attrsToArgs(attrs)
-	return l.logE(ctx, level, message, callerPC(3), args...)
+	return l.logE(ctx, level, message, CallerPC(), args...)
 }
 
 func LogAt(ctx context.Context, level slog.Level, message any, pc uintptr, args ...any) {

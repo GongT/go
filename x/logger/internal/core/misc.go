@@ -20,9 +20,10 @@ type SpecialMessage interface {
 	Console() string
 }
 
-func callerPC(skip int) uintptr {
+func CallerPC() uintptr {
 	var pcs [1]uintptr
-	if runtime.Callers(skip, pcs[:]) == 0 {
+	// 跳过 runtime.Callers、CallerPC 和直接调用者。
+	if runtime.Callers(3, pcs[:]) == 0 {
 		return 0
 	}
 	return pcs[0]

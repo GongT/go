@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"os"
 	"os/exec"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -34,11 +35,21 @@ func TestPublicLoggerAPI(t *testing.T) {
 	require.NoError(t, Default().Capture())
 
 	// 公开包函数、子日志和标准 slog 共用同一运行时和捕获范围。
+	_, _, packageLine, ok := runtime.Caller(0)
+	require.True(t, ok)
 	Info("包级消息")
 	WarnContext(context.Background(), "上下文消息")
+	_, _, formattedLine, ok := runtime.Caller(0)
+	require.True(t, ok)
 	Infof("格式化%d", 42)
+	_, _, attrsLine, ok := runtime.Caller(0)
+	require.True(t, ok)
 	require.NoError(t, LogAttrs(context.Background(), LevelInfo, "属性消息", slog.Int("id", 1)))
+	_, _, childLine, ok := runtime.Caller(0)
+	require.True(t, ok)
 	Extend("child").WithGroup("request").With("id", 2).Info("子日志消息")
+	_, _, specialLine, ok := runtime.Caller(0)
+	require.True(t, ok)
 	require.NoError(t, Special(publicSpecial{}))
 	slog.Log(context.Background(), LevelSpecial, "标准特殊消息")
 	compressed, err := Create(Store("worker.jsonl.gz"), Tag("worker"))
@@ -68,6 +79,13 @@ func TestPublicLoggerAPI(t *testing.T) {
 	data, err := os.ReadFile(fpath.New(os.Getenv("LOGGER_RUN_DIR")).Join("main.jsonl").Raw())
 	require.NoError(t, err)
 	found := make(map[string]bool)
+	expectedLines := map[string]int{
+		"包级消息":  packageLine + 2,
+		"格式化42": formattedLine + 2,
+		"属性消息":  attrsLine + 2,
+		"子日志消息": childLine + 2,
+		"特殊接口":  specialLine + 2,
+	}
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 		var record map[string]any
 		require.NoError(t, json.Unmarshal([]byte(line), &record))
@@ -89,6 +107,10 @@ func TestPublicLoggerAPI(t *testing.T) {
 			source, ok := record["source"].(map[string]any)
 			require.True(t, ok)
 			assert.Contains(t, source["function"], "TestPublicLoggerAPI")
+			if expectedLine, ok := expectedLines[message]; ok {
+				assert.Contains(t, source["file"], "logger_test.go")
+				assert.Equal(t, float64(expectedLine), source["line"], "消息=%s", message)
+			}
 			if record["level"] != "SPECIAL" {
 				_, ok := record["time"].(float64)
 				assert.True(t, ok)
