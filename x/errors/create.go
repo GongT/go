@@ -78,9 +78,14 @@ func Ensure(err error) internal.EE {
 	}
 }
 
-// 如果err没有栈信息，则为其添加
+// EnsureTrace 如果err没有栈信息，则为其添加
 func EnsureTrace(err error) error {
 	return types.CreateEnsureStackTrace(err, 1)
+}
+
+// EnsureTraceSkip 如果err没有栈信息，则为其添加
+func EnsureTraceSkip(err error, add int) error {
+	return types.CreateEnsureStackTrace(err, add+1)
 }
 
 // 和 [stderrors.Wrap] 做相同的事

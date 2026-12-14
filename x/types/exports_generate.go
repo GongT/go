@@ -6,10 +6,15 @@
 package types
 
 import (
+	pkg4 "cmp"
+	pkg3 "iter"
+
 	pkg0 "github.com/gongt/go/internal/types/collection"
 	pkg1 "github.com/gongt/go/internal/types/config_loader"
-	pkg2 "github.com/gongt/go/internal/types/sets"
-	pkg3 "github.com/gongt/go/internal/types/slices"
+	pkg2 "github.com/gongt/go/internal/types/iterator"
+	pkg5 "github.com/gongt/go/internal/types/numbers"
+	pkg6 "github.com/gongt/go/internal/types/sets"
+	pkg7 "github.com/gongt/go/internal/types/slices"
 )
 
 // - ./internal/types/collection/collection.go
@@ -26,31 +31,88 @@ type SharedCollection[T comparable] = pkg0.SharedCollection[T]
 // Regexp 是一个包装了 regexp.Regexp 的结构体，用于从配置文件中读取
 type Regexp = pkg1.Regexp
 
+// - ./internal/types/iterator/error_handler.go
+
+// 错误回调，如果返回 true，则继续迭代，返回 false，则停止迭代
+type ErrorHandler = pkg2.ErrorHandler
+type Yield[T any] = pkg2.Yield[T]
+type IterFuncErr[T any] = pkg2.IterFuncErr[T]
+type Yield2[T1 any, T2 any] = pkg2.Yield2[T1, T2]
+type IterFuncErr2[T1 any, T2 any] = pkg2.IterFuncErr2[T1, T2]
+
+// CreateIterator 创建一个迭代器，遇到错误时调用error_handler处理
+//
+// 默认的error_handler会直接停止迭代，忽略发生的错误
+func CreateIterator[T any](arg1 pkg2.IterFuncErr[T], arg2 pkg2.ErrorHandler) pkg3.Seq[T] {
+	return pkg2.CreateIterator(arg1, arg2)
+}
+
+func CreateIterator2[T1 any, T2 any](arg1 pkg2.IterFuncErr2[T1, T2], arg2 pkg2.ErrorHandler) pkg3.Seq2[T1, T2] {
+	return pkg2.CreateIterator2(arg1, arg2)
+}
+
+type ErrorHolder = pkg2.ErrorHolder
+
+// 遇到第一个错误时停止，记录此错误
+func RecordFirstErrorBreak() (pkg2.ErrorHandler, *pkg2.ErrorHolder) {
+	return pkg2.RecordFirstErrorBreak()
+}
+
+// 迭代器会继续迭代，只记录第一个遇到的错误
+func RecordFirstErrorContinue() (pkg2.ErrorHandler, *pkg2.ErrorHolder) {
+	return pkg2.RecordFirstErrorContinue()
+}
+
+// 迭代器会继续迭代，记录最后一个遇到的错误
+func RecordLastErrorContinue() (pkg2.ErrorHandler, *pkg2.ErrorHolder) {
+	return pkg2.RecordLastErrorContinue()
+}
+
+type ErrorsHolder = pkg2.ErrorsHolder
+
+// 一直运行，并Join所有的错误
+func RecordAllErrorsContinue() (pkg2.ErrorHandler, *pkg2.ErrorsHolder) {
+	return pkg2.RecordAllErrorsContinue()
+}
+
+// - ./internal/types/iterator/sorted_map.go
+
+func SortedMap[K pkg4.Ordered, V any](arg1 map[K]V) pkg3.Seq2[K, V] {
+	return pkg2.SortedMap(arg1)
+}
+
+// - ./internal/types/numbers/uid.go
+
+// 从1开始自增
+func GetId() uint64 {
+	return pkg5.GetId()
+}
+
 // - ./internal/types/sets/array_set.go
 
 // Set 集合的数组简易实现，适合只有几个元素的情况
-type Set[T comparable] = pkg2.Set[T]
+type Set[T comparable] = pkg6.Set[T]
 
 // SharedSet 线程安全的 [Set]
-type SharedSet[T comparable] = pkg2.SharedSet[T]
+type SharedSet[T comparable] = pkg6.SharedSet[T]
 
 // - ./internal/types/slices/fill.go
 
 // Fill 填充切片
 func Fill[E any](arg1 []E, arg2 E) {
-	pkg3.Fill(arg1, arg2)
+	pkg7.Fill(arg1, arg2)
 }
 
 // - ./internal/types/slices/filter.go
 
 // MapOf 生成一个map，key为keys中的元素，value为value
 func MapOf[K comparable, V any](arg1 []K, arg2 V) map[K]V {
-	return pkg3.MapOf(arg1, arg2)
+	return pkg7.MapOf(arg1, arg2)
 }
 
 // EmptyMapOf 生成一个map，key为keys中的元素，value为struct{}{}
 func EmptyMapOf[K comparable](arg1 []K) map[K]struct{} {
-	return pkg3.EmptyMapOf(arg1)
+	return pkg7.EmptyMapOf(arg1)
 }
 
 // IntersectInplace 将a中不存在于b的元素移除，即a和b的交集
@@ -59,7 +121,7 @@ func EmptyMapOf[K comparable](arg1 []K) map[K]struct{} {
 //
 // 重复元素会被移除
 func IntersectInplace[T comparable](arg1 *[]T, arg2 []T) {
-	pkg3.IntersectInplace(arg1, arg2)
+	pkg7.IntersectInplace(arg1, arg2)
 }
 
 // - ./internal/types/slices/remove.go

@@ -5,7 +5,8 @@ package packer
 import (
 	"io"
 
-	"github.com/gongt/go/pkg/binaries/internal/endian"
+	"github.com/gongt/go/x/binaries/internal/endian"
+	"github.com/gongt/go/x/ifaces"
 )
 
 type Packer interface {
@@ -34,7 +35,7 @@ type Packer interface {
 	WriteUint8(value uint8)
 
 	// WriteByte 写入单个字节
-	WriteByte(value byte)
+	WriteByte(value byte) error
 
 	// WriteBool 写入布尔值，true写入1，false写入0
 	WriteBool(value bool)
@@ -84,7 +85,7 @@ var _ Packer = (*packer_writer_impl)(nil)
 var _ Packer = (*packer_buffer_impl)(nil)
 
 type packer_writer_impl struct {
-	buff   interfaces.ModernWriter
+	buff   ifaces.ModernWriter
 	endian endian.ByteOrder
 	mem    [16]byte
 
@@ -92,7 +93,7 @@ type packer_writer_impl struct {
 }
 
 type packer_buffer_impl struct {
-	buff   interfaces.BufferedWriter
+	buff   ifaces.BufferedWriter
 	endian endian.ByteOrder
 
 	closed bool
@@ -105,14 +106,14 @@ func NewPack[T io.Writer](buff T, byteOrder endian.ByteOrder) Packer {
 
 func NewPackEndian[T io.Writer](buff T, byteOrder endian.ByteOrder) Packer {
 	switch t := any(buff).(type) {
-	case interfaces.BufferedWriter:
+	case ifaces.BufferedWriter:
 		return &packer_buffer_impl{
 			buff:   t,
 			endian: byteOrder,
 		}
 	default:
 		return &packer_writer_impl{
-			buff:   interfaces.ModernizeWriter(buff),
+			buff:   ifaces.ModernizeWriter(buff),
 			endian: byteOrder,
 		}
 	}

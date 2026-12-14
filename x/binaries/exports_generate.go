@@ -8,13 +8,13 @@ package binaries
 import (
 	pkg2 "io"
 
-	pkg0 "github.com/gongt/go/pkg/binaries/internal/endian"
-	pkg1 "github.com/gongt/go/pkg/binaries/internal/packer"
-	pkg3 "github.com/gongt/go/pkg/binaries/internal/streaming"
-	pkg4 "github.com/gongt/go/pkg/interfaces"
+	pkg0 "github.com/gongt/go/x/binaries/internal/endian"
+	pkg1 "github.com/gongt/go/x/binaries/internal/packer"
+	pkg3 "github.com/gongt/go/x/binaries/internal/streaming"
+	pkg4 "github.com/gongt/go/x/ifaces"
 )
 
-// - ./pkg/binaries/internal/endian/endian.go
+// - ./x/binaries/internal/endian/endian.go
 
 // LittleEndian 包装[binary.LittleEndian]添加了各种类型的函数
 var LittleEndian = pkg0.LittleEndian
@@ -25,15 +25,15 @@ var BigEndian = pkg0.BigEndian
 // NativeEndian 包装本地字节序添加了各种类型的函数
 var NativeEndian = pkg0.NativeEndian
 
-// - ./pkg/binaries/internal/endian/endian_basic.go
+// - ./x/binaries/internal/endian/endian_basic.go
 
 // 没有公开符号
 
-// - ./pkg/binaries/internal/endian/endian_inherit.go
+// - ./x/binaries/internal/endian/endian_inherit.go
 
 // 没有公开符号
 
-// - ./pkg/binaries/internal/packer/pack.go
+// - ./x/binaries/internal/packer/pack.go
 
 type Packer = pkg1.Packer
 
@@ -46,15 +46,15 @@ func NewPackEndian[T pkg2.Writer](arg1 T, arg2 pkg0.ByteOrder) pkg1.Packer {
 	return pkg1.NewPackEndian(arg1, arg2)
 }
 
-// - ./pkg/binaries/internal/packer/pack_buffer.go
+// - ./x/binaries/internal/packer/pack_buffer.go
 
 // 没有公开符号
 
-// - ./pkg/binaries/internal/packer/pack_writer.go
+// - ./x/binaries/internal/packer/pack_writer.go
 
 // 没有公开符号
 
-// - ./pkg/binaries/internal/packer/unpack.go
+// - ./x/binaries/internal/packer/unpack.go
 
 type Unpacker = pkg1.Unpacker
 
@@ -63,7 +63,7 @@ func NewUnpack(arg1 pkg0.ByteOrder, arg2 []byte) pkg1.Unpacker {
 	return pkg1.NewUnpack(arg1, arg2)
 }
 
-// - ./pkg/binaries/internal/streaming/chunked_reader.go
+// - ./x/binaries/internal/streaming/chunked_reader.go
 
 type ChunkReader = pkg3.ChunkReader
 
@@ -72,11 +72,11 @@ func NewChunkReader[T pkg4.ByteSeq](arg1 T) pkg3.ChunkReader {
 	return pkg3.NewChunkReader(arg1)
 }
 
-// - ./pkg/binaries/internal/streaming/shared.go
+// - ./x/binaries/internal/streaming/shared.go
 
 var ErrInsufficientBuffer = pkg3.ErrInsufficientBuffer
 
-// - ./pkg/binaries/internal/streaming/stream_buffer.go
+// - ./x/binaries/internal/streaming/stream_buffer.go
 
 type StreamBuffer = pkg3.StreamBuffer
 
@@ -84,14 +84,14 @@ func NewStreamBuffer() pkg3.StreamBuffer {
 	return pkg3.NewStreamBuffer()
 }
 
-// - ./pkg/binaries/internal/struct_stream/struct_stream.go
+// - ./x/binaries/internal/struct_stream/struct_stream.go
 
 // 没有公开符号
 
-// - ./pkg/binaries/internal/struct_stream/struct_stream_read.go
+// - ./x/binaries/internal/struct_stream/struct_stream_read.go
 
 // 没有公开符号
 
-// - ./pkg/binaries/internal/struct_stream/struct_stream_write.go
+// - ./x/binaries/internal/struct_stream/struct_stream_write.go
 
 // 没有公开符号

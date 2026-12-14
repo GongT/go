@@ -6,7 +6,6 @@ import (
 	"unsafe"
 
 	"github.com/gongt/go/x/errors"
-	sharederrors "github.com/gongt/go/x/errors/shared"
 )
 
 func (p *packer_buffer_impl) Format(f fmt.State, verb rune) {
@@ -26,7 +25,7 @@ func (p *packer_buffer_impl) g(n int) []byte {
 
 func (p *packer_buffer_impl) Close() error {
 	if p.closed {
-		return errors.EnsureTrace(sharederrors.ErrDuplicateCall)
+		return errors.EnsureTrace(errors.ErrDuplicateCall)
 	}
 	p.closed = true
 	if closer, ok := p.buff.(io.Closer); ok {
@@ -80,7 +79,10 @@ func (p *packer_buffer_impl) WriteUint8(value uint8) {
 	p.buff.Write(b)
 }
 
-func (p *packer_buffer_impl) WriteByte(value byte) { p.WriteUint8(value) }
+func (p *packer_buffer_impl) WriteByte(value byte) error {
+	p.WriteUint8(value)
+	return nil
+}
 
 func (p *packer_buffer_impl) WriteBool(value bool) {
 	if value {

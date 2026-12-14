@@ -8,7 +8,7 @@ import (
 	"io"
 	"math"
 
-	"github.com/gongt/go/pkg/binaries/internal/endian"
+	"github.com/gongt/go/x/binaries/internal/endian"
 	"github.com/gongt/go/x/errors"
 )
 

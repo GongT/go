@@ -1,3 +1,5 @@
+// @exported
+
 package iterator
 
 import (

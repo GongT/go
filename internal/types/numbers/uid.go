@@ -1,4 +1,6 @@
-package tools
+// @exported
+
+package numbers
 
 var g uint64
 

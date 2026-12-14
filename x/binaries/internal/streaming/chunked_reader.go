@@ -7,6 +7,7 @@ import (
 	"io"
 
 	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/ifaces"
 )
 
 var _ io.ReadWriteCloser = (*chunkReader)(nil)
@@ -26,7 +27,7 @@ type chunkReader struct {
 }
 
 // NewChunkReader 创建一个新的chunkReader实例，sep为数据块的分隔符
-func NewChunkReader[T interfaces.ByteSeq](sep T) ChunkReader {
+func NewChunkReader[T ifaces.ByteSeq](sep T) ChunkReader {
 	if len(sep) == 0 {
 		panic(errors.NewAnonymous("sep不能为空"))
 	}

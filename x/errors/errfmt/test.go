@@ -36,15 +36,22 @@ func (p *panicBox) Unwrap() error {
 }
 
 // Panic 如果err不为nil，以 [panicBox] 方式抛出异常
-func Panic(err error) {
-	if err == nil {
+func Panic(data any) {
+	if data == nil {
 		return
+	}
+
+	var err error
+	if er, ok := data.(error); ok {
+		err = er
+	} else {
+		err = fmt.Errorf("%v", data)
 	}
 
 	if strace := errors.GetStackTrace(err); len(strace) > 0 {
 		panic(&panicBox{err})
 	} else {
-		panic(errors.Extend(err, "panic"))
+		panic(errors.EnsureTraceSkip(err, 1))
 	}
 }
 

@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/gongt/go/internal/myenv"
-	"github.com/gongt/go/pkg/binaries/internal/endian"
+	"github.com/gongt/go/x/binaries/internal/endian"
 	"github.com/stretchr/testify/require"
 )
 

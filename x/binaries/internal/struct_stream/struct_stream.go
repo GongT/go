@@ -5,7 +5,7 @@ import (
 	"io"
 
 	"github.com/gongt/go/x/errors"
-	sharederrors "github.com/gongt/go/x/errors/shared"
+	"github.com/gongt/go/x/ifaces"
 )
 
 var _ io.ReadWriter = (*structuredBuffer)(nil)
@@ -38,7 +38,7 @@ func (sb *structuredBuffer) Close() error {
 
 // IsClosed 返回是否已被逻辑关闭
 func (sb *structuredBuffer) IsClosed() bool {
-	if closable, ok := any(sb.buffer).(interfaces.Closable); ok {
+	if closable, ok := any(sb.buffer).(ifaces.Closable); ok {
 		return closable.IsClosed()
 	}
 	return sb.closed
@@ -46,7 +46,7 @@ func (sb *structuredBuffer) IsClosed() bool {
 
 func (sb *structuredBuffer) check() error {
 	if sb.errored {
-		return errors.EnsureTrace(sharederrors.ErrBrokenPipe)
+		return errors.EnsureTrace(errors.ErrBrokenPipe)
 	}
 	return nil
 }

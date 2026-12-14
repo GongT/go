@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/gongt/go/internal/myenv"
-	sharederrors "github.com/gongt/go/x/errors/shared"
+	"github.com/gongt/go/x/errors"
 	"github.com/stretchr/testify/require"
 )
 
@@ -40,7 +40,7 @@ func TestChunkReaderWrite(t *testing.T) {
 	require.Equal(t, "test data", s1)
 
 	_, err = stream.Read(make([]byte, 2))
-	require.ErrorIs(t, err, sharederrors.ErrEntityTooLarge)
+	require.ErrorIs(t, err, errors.ErrEntityTooLarge)
 
 	s2, err := stream.ReadString()
 	require.NoError(t, err)

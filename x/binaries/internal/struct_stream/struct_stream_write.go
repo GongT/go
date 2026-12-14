@@ -6,7 +6,6 @@ import (
 	"math"
 
 	"github.com/gongt/go/x/errors"
-	sharederrors "github.com/gongt/go/x/errors/shared"
 	"github.com/gongt/go/x/types/string/strtools"
 )
 
@@ -22,7 +21,7 @@ func (sb *structuredBuffer) Write(data []byte) (int, error) {
 	}
 
 	if size > math.MaxInt32 {
-		return 0, errors.EnsureTrace(sharederrors.ErrEntityTooLarge)
+		return 0, errors.EnsureTrace(errors.ErrEntityTooLarge)
 	}
 
 	binary.LittleEndian.PutUint32(sb.size_buff, uint32(size))

@@ -99,7 +99,7 @@ func (p *PackageReader) callAstLoad(mode packages.LoadMode) ([]*packages.Package
 		if len(pkg.Errors) > 0 {
 			logger.Errorf("包%s解析失败:", pkg.ID)
 			for index, suberr := range pkg.Errors {
-				logger.Errorf("  - %d: %v", index, suberr)
+				logger.Errorf("  - %d: %#v", index, suberr)
 			}
 		}
 		if pkg.Module != nil {

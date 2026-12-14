@@ -3,7 +3,7 @@ package reflection
 import (
 	"reflect"
 
-	"github.com/gongt/go/pkg/i18n/type_name"
+	"github.com/gongt/go/x/sourcecode/type_name"
 	"github.com/pkg/errors"
 )
 

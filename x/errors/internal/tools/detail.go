@@ -3,7 +3,7 @@ package tools
 import (
 	"fmt"
 
-	"github.com/gongt/go/pkg/i18n/type_name"
+	"github.com/gongt/go/x/sourcecode/type_name"
 )
 
 func ApplyPairsToMap(m map[string]any, pairs []any) {

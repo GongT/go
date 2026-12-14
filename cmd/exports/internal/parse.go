@@ -9,8 +9,9 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/gongt/go/pkg/iterator"
+	"github.com/gongt/go/internal/types/iterator"
 	"github.com/gongt/go/tools/codegen"
+	"github.com/gongt/go/x/errors/errfmt"
 	"github.com/gongt/go/x/logger"
 	sourcecode "github.com/gongt/go/x/sourcecode"
 	"github.com/gongt/go/x/system/fpath"
@@ -282,7 +283,7 @@ func renderType(sb sourcecode.GoFileBuffer, file sourcecode.FileInfo, expr ast.E
 
 	r := tr.QualifyType(typ)
 	if r == "" {
-		panic("无法判定类型")
+		errfmt.Panic("无法判定类型")
 	}
 	return r
 }

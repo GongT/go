@@ -5,7 +5,6 @@ import (
 	"io"
 
 	"github.com/gongt/go/x/errors"
-	sharederrors "github.com/gongt/go/x/errors/shared"
 )
 
 // PeekSize 返回下一个结构化数据块的大小，没有数据返回0
@@ -28,7 +27,7 @@ func (sb *structuredBuffer) PeekSize() (int, error) {
 
 	if size <= 0 {
 		sb.errored = true
-		return -1, errors.EnsureTrace(sharederrors.ErrDataCorrupted)
+		return -1, errors.EnsureTrace(errors.ErrDataCorrupted)
 	}
 
 	if sb.buffer.Len() < 4+size { // 虽然长度收到，但数据尚未完整
@@ -48,7 +47,7 @@ func (sb *structuredBuffer) Read(out []byte) (int, error) {
 		return 0, nil
 	}
 	if len(out) < size {
-		return 0, errors.EnsureTrace(sharederrors.ErrEntityTooLarge)
+		return 0, errors.EnsureTrace(errors.ErrEntityTooLarge)
 	}
 
 	sb.buffer.Next(4) // 丢弃长度
@@ -76,7 +75,7 @@ func (sb *structuredBuffer) ReadString() (string, error) {
 		return "", err
 	}
 	if n != size {
-		return "", errors.EnsureTrace(sharederrors.ErrDataCorrupted)
+		return "", errors.EnsureTrace(errors.ErrDataCorrupted)
 	}
 	return string(buf), nil
 }
