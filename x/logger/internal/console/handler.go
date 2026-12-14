@@ -4,9 +4,11 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"runtime"
 	"strings"
 
 	"github.com/gongt/go/x/logger/internal/shared"
+	"github.com/gongt/go/x/system/terminal"
 )
 
 type Handler struct {
@@ -30,9 +32,6 @@ func (h *Handler) Enabled(_ context.Context, level slog.Level) bool {
 }
 
 func (h *Handler) Handle(_ context.Context, record slog.Record) error {
-	if record.Level > shared.LevelSpecial {
-		panic("Special级别不能经过普通slog处理器")
-	}
 	if err := h.state.Check(); err != nil {
 		return err
 	}
@@ -50,7 +49,13 @@ func (h *Handler) Handle(_ context.Context, record slog.Record) error {
 		line.WriteByte(']')
 	}
 	line.WriteByte('[')
-	line.WriteString(shared.LevelName(record.Level))
+
+	if terminal.ENABLE_ESCAPE {
+		frame, _ := runtime.CallersFrames([]uintptr{record.PC}).Next()
+		line.WriteString(terminal.HyperfileText(shared.LevelName(record.Level), frame.File, frame.Line))
+	} else {
+		line.WriteString(shared.LevelName(record.Level))
+	}
 	line.WriteString("] ")
 	line.WriteString(record.Message)
 

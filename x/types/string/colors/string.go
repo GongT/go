@@ -25,13 +25,13 @@ type colorStr struct {
 	Style *Style
 }
 
-// S 创建一个默认样式的 [ColorString] 可随后修改
-func S(s string) ColorString {
+// String 创建一个带指定样式的 [ColorString]
+func String(s string) ColorString {
 	return colorStr{string: s, Style: &Style{}}
 }
 
-// String 创建一个带指定样式的 [ColorString]
-func String(s string, style *Style) ColorString {
+// S 创建一个默认样式的 [ColorString] 可随后修改
+func S(s string, style *Style) ColorString {
 	if style == nil {
 		style = &Style{}
 	}

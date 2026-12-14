@@ -70,7 +70,7 @@ func TestRoutingFormatsConsoleAndJSON(t *testing.T) {
 
 	// 分组属性保持顺序，空值省略，格式化消息在文件中保留模板与参数。
 	logger.WithGroup("request").With("id", 42).Info("ready", "empty", "", "ok", true)
-	logger.Debug(colors.Fmt("value=%s", colors.String("doge", nil)), "attempt", 2)
+	logger.Debug(colors.Fmt("value=%s", colors.S("doge", nil)), "attempt", 2)
 	newLogger(rt, nil, "", nil).Info("无标签")
 
 	assert.Contains(t, output.String(), "[svc][INFO] ready request.id=42 request.ok=true")

@@ -114,20 +114,20 @@ func C[T ~string | ~uint | ~int](c T) color.Color {
 	}
 }
 
-func Fore(c color.Color, attrs ...Attr) Style {
+func Fore(c color.Color, attrs ...Attr) *Style {
 	s := Style{
 		Foreground: c,
 	}
 	s.Add(attrs...)
-	return s
+	return &s
 }
 
-func Back(c color.Color, attrs ...Attr) Style {
+func Back(c color.Color, attrs ...Attr) *Style {
 	s := Style{
 		Background: c,
 	}
 	s.Add(attrs...)
-	return s
+	return &s
 }
 
 // Add 添加指定的样式属性，必须是规定的 Attr 值，不能将普通字符串作为属性添加

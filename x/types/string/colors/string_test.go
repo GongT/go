@@ -15,12 +15,12 @@ func TestColorString(t *testing.T) {
 	style := &Style{}
 	style.Add(StBold)
 
-	monochrome := S("hello")
+	monochrome := String("hello")
 	assert.Equal(t, "hello", monochrome.String())
 	assert.Equal(t, "hello", monochrome.Colorful())
 	assert.Equal(t, "hello", monochrome.Monochrome())
 
-	colorful := String("hello", style)
+	colorful := S("hello", style)
 	assert.Equal(t, "hello", colorful.Monochrome())
 	assert.Equal(t, "\x1b[1mhello\x1b[22m", colorful.Colorful())
 }
@@ -29,7 +29,7 @@ func TestNewColorfulNilStyle(t *testing.T) {
 	myenv.RedirectDebugTesting(t)
 
 	// nil 样式应保持为普通文本，而不是解引用 nil。
-	colorful := String("hello", nil)
+	colorful := S("hello", nil)
 	assert.Equal(t, "hello", colorful.Colorful())
 }
 
@@ -40,7 +40,7 @@ func TestColorMessage(t *testing.T) {
 	message := Message(
 		"a",
 		fmt.Stringer(stringer("b")),
-		S("c"),
+		String("c"),
 	)
 	assert.Equal(t, "abc", message.String())
 	assert.Equal(t, "abc", message.Monochrome())

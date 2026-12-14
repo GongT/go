@@ -40,13 +40,24 @@ func formatMonoBoth(display, location string, line_col ...int) string {
 	}
 }
 
+func formatOne(text string, line_col ...int) string {
+	switch len(line_col) {
+	case 2:
+		return fmt.Sprintf("%s:%d:%d", text, line_col[0], line_col[1])
+	case 1:
+		return fmt.Sprintf("%s:%d", text, line_col[0])
+	case 0:
+		return text
+	default:
+		panic("行列号参数错误，最多2个")
+	}
+}
+
 func formatLink(display, url string, line_col ...int) string {
 	switch len(line_col) {
 	case 2:
-		display = fmt.Sprintf("%s:%d:%d", display, line_col[0], line_col[1])
 		url = fmt.Sprintf("%s#L%d,%d", url, line_col[0], line_col[1])
 	case 1:
-		display = fmt.Sprintf("%s:%d", display, line_col[0])
 		url = fmt.Sprintf("%s#L%d", url, line_col[0])
 	case 0:
 		//
@@ -76,7 +87,7 @@ func HyperlinkForce(text, url string) string {
 
 // Hyperfile 返回一个指向文件的超链接，如果终端不支持则返回普通文本
 func Hyperfile(path string, line_col ...int) string {
-	return HyperfileText(path, path, line_col...)
+	return HyperfileText(formatOne(path, line_col...), path, line_col...)
 }
 
 // HyperfileText 返回一个带有超链接的文本，如果终端不支持则返回普通文本

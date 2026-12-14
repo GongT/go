@@ -8,7 +8,7 @@ import (
 var _ ColorString = (*colorMessage)(nil)
 var _ fmt.Stringer = (*colorMessage)(nil)
 
-// colorMessage 一串字符串或 ColorString 的集合
+// colorMessage 一串字符串或 [ColorString] 的集合
 type colorMessage struct {
 	parts []any // 可以是 string 或 ColorString
 }
