@@ -106,7 +106,9 @@ func (env GeneratorEnvironment) ParseArgs[T any](configs T) error {
 	opts := struct {
 		codegenOptions
 		Parent T
-	}{}
+	}{
+		Parent: configs,
+	}
 
 	parser := flags.NewParser(&opts, flags.Default)
 	logger.ApplyParser(parser)

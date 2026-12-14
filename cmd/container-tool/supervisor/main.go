@@ -7,7 +7,7 @@ import (
 	"github.com/goforj/godump"
 	"github.com/gongt/go/cmd/container-tool/internal/inputs"
 	"github.com/gongt/go/cmd/container-tool/internal/sd"
-	"github.com/gongt/go/pkg/signals"
+	"github.com/gongt/go/x/lifecycle/app/quit"
 )
 
 const MAGIC_STRING = "2b07c516-3748-4288-af3c-da2ba01e8c9b"
@@ -22,7 +22,7 @@ type Options struct {
 }
 
 func main() {
-	defer signals.AppQuit.Finalize()
+	defer quit.Finalize()
 
 	_, cmd := inputs.ParseFlags(&Options{})
 
@@ -42,15 +42,15 @@ func main() {
 			syscall.Kill(ctx.Main.Pid, syscall.SIGINT)
 		} else {
 			fmt.Println("未找到正在运行的服务实例")
-			signals.AppQuit.Set(1)
+			quit.SetCode(1)
 		}
 	case "stop-post":
 		fmt.Println("~~~ 停止服务后处理")
 	case "reload":
 		fmt.Println("~~~ 重新加载服务")
 	default:
-		signals.AppQuit.Abort()
+		quit.Abort()
 	}
 
-	signals.AppQuit.Set(0)
+	quit.SetCode(0)
 }

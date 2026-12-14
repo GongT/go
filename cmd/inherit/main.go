@@ -5,14 +5,14 @@ import (
 	_ "unsafe"
 
 	"github.com/gongt/go/internal/myenv"
-	"github.com/gongt/go/pkg/signals"
 	"github.com/gongt/go/tools/codegen"
+	"github.com/gongt/go/x/lifecycle/app/quit"
 )
 
 const MAGIC_STRING = "b3d0022a-26a7-4d6c-8799-0f0a6ba1bcd4"
 
 func main() {
-	defer signals.AppQuit.Finalize()
+	defer quit.Finalize()
 
 	env := myenv.Must1(codegen.CreateEnvironment("github.com/gongt/go/cmd/inherit", MAGIC_STRING))
 
@@ -27,5 +27,5 @@ func main() {
 	buff.WriteString("to be impl")
 	myenv.Must(writer.WriteFile())
 
-	signals.AppQuit.Set(0)
+	quit.SetCode(0)
 }

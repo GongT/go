@@ -1,12 +1,12 @@
 package server
 
 import (
-	"log"
 	"net"
 	"os"
 
 	"github.com/gongt/go/pkg/smrpc/internal/peer"
 	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/logger"
 )
 
 type Server struct {
@@ -51,5 +51,5 @@ func (s *Server) Start() error {
 }
 
 func (s *Server) handleConn(conn net.Conn) {
-	log.Println("Accepted connection from", conn.RemoteAddr())
+	logger.Infof("Accepted connection from", conn.RemoteAddr())
 }

@@ -14,10 +14,10 @@ import (
 	fsys "github.com/gongt/go/x/system/fsys"
 )
 
-// blacklist: proc.go
+// blacklist: env.go
 // blacklist: sys.go
 // blacklist: exec.go
-// blacklist: env.go
+// blacklist: proc.go
 
 // Chdir @see [os.Chdir]
 func Chdir[T1 fpath.PathLike](arg1 T1) error {

@@ -13,9 +13,9 @@ import (
 	"strings"
 
 	"github.com/gongt/go/internal/myenv"
-	"github.com/gongt/go/pkg/signals"
 	"github.com/gongt/go/tools/codegen"
 	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/lifecycle/app/quit"
 	"github.com/gongt/go/x/sourcecode"
 	"github.com/gongt/go/x/system/fpath"
 )
@@ -26,7 +26,7 @@ type Options struct {
 }
 
 func main() {
-	defer signals.AppQuit.Finalize()
+	defer quit.Finalize()
 
 	env := myenv.Must1(codegen.CreateEnvironment("github.com/gongt/go/x/system/fio/internal/create", MAGIC_STRING))
 
@@ -40,7 +40,7 @@ func main() {
 	myenv.Must(generate(bs))
 	myenv.Must(writer.WriteFile())
 
-	signals.AppQuit.Set(0)
+	quit.SetCode(0)
 }
 
 func generate(bs sourcecode.GoFileBuffer) error {

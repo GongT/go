@@ -3,7 +3,7 @@ package main
 import (
 	"github.com/goforj/godump"
 	"github.com/gongt/go/cmd/container-tool/internal/inputs"
-	"github.com/gongt/go/pkg/signals"
+	"github.com/gongt/go/x/lifecycle/app/quit"
 )
 
 const MAGIC_STRING = "d7f51701-a896-4120-bc54-bb3078c3c1f5"
@@ -49,11 +49,11 @@ type Options struct {
 }
 
 func main() {
-	defer signals.AppQuit.Finalize()
+	defer quit.Finalize()
 
 	arg, _ := inputs.ParseFlags(&Options{})
 
 	godump.Dump(arg)
 
-	signals.AppQuit.Set(0)
+	quit.SetCode(0)
 }

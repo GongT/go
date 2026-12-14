@@ -37,7 +37,7 @@ assert_import() {
 		MSG="从 $PKG 中引用了不允许的包"
 	fi
 
-	rg_assert "$MSG" --pcre2 "--ignore-file=scripts/lint-ignore" "^(?!//).+github.com/gongt/go/(?!internal/myenv|$PKG|$ALLOW)" "$PKG"
+	rg_assert "$MSG" --pcre2 "--ignore-file=scripts/lint-ignore" "^(?!//).+github.com/gongt/go/(?!$PKG|$ALLOW)" "$PKG"
 
 }
 
@@ -47,5 +47,6 @@ rg_assert 'x中引用了tools或cmd' --pcre2 "--ignore-file=scripts/lint-ignore"
 # errors的循环引用很难解决，大部分包都会需要返回错误，但错误需要很多支持，所以暂时不检查x/errors的引用
 # assert_import "x/errors" "x/errors"
 
-assert_import "x/ifaces" "x/errors"
-assert_import "x/types" "x/errors|x/ifaces"
+assert_import "internal" ""
+assert_import "x/ifaces" "internal/|x/errors"
+assert_import "x/types" "internal/|x/errors|x/ifaces"

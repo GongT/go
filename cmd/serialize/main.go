@@ -5,8 +5,8 @@ import (
 
 	"github.com/gongt/go/internal/myenv"
 	_ "github.com/gongt/go/pkg/serialize"
-	"github.com/gongt/go/pkg/signals"
 	"github.com/gongt/go/tools/codegen"
+	"github.com/gongt/go/x/lifecycle/app/quit"
 )
 
 // Link our local declaration to the target private function
@@ -18,11 +18,11 @@ func runMain(codegen.GeneratorEnvironment)
 const MAGIC_STRING = "4a18ae49-5f26-43e3-b409-7b306174dd8c"
 
 func main() {
-	defer signals.AppQuit.Finalize()
+	defer quit.Finalize()
 
 	env := myenv.Must1(codegen.CreateEnvironment("github.com/gongt/go/cmd/serialize", MAGIC_STRING))
 
 	runMain(env)
 
-	signals.AppQuit.Set(0)
+	quit.SetCode(0)
 }

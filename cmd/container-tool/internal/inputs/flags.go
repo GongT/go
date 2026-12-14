@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/gongt/go/pkg/signals"
 	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/lifecycle/app/quit"
 	"github.com/jessevdk/go-flags"
 )
 
@@ -16,7 +16,7 @@ func ParseFlags[T any](options T) (T, *flags.Command) {
 
 	parser.UnknownOptionHandler = func(option string, arg flags.SplitArgument, args []string) ([]string, error) {
 		fmt.Fprintf(os.Stderr, "未知选项: %s\n", option)
-		signals.AppQuit.Abort()
+		quit.Abort()
 		return nil, nil
 	}
 
@@ -24,23 +24,23 @@ func ParseFlags[T any](options T) (T, *flags.Command) {
 	if e != nil {
 		if flagsErr, ok := errors.AsType[*flags.Error](e); ok {
 			if flagsErr.Type == flags.ErrHelp {
-				signals.AppQuit.MainFinish()
+				quit.MainFinish()
 			} else {
-				signals.AppQuit.Abort()
+				quit.Abort()
 			}
 		}
-		signals.AppQuit.Fatal(e)
+		quit.Fatal(e)
 	}
 
 	if len(ex) > 0 {
 		fmt.Fprintf(os.Stderr, "多余参数: %s\n", ex[0])
-		signals.AppQuit.Abort()
+		quit.Abort()
 	}
 
 	if parser.Active == nil {
 		parser.WriteHelp(os.Stderr)
 		fmt.Fprintln(os.Stderr, "缺少命令")
-		signals.AppQuit.Abort()
+		quit.Abort()
 	}
 
 	return options, parser.Active

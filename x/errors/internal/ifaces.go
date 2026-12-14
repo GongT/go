@@ -50,8 +50,11 @@ type MessageOverrider interface {
 }
 
 type DetailerWriter interface {
+	// WithDetails 添加动态数据，兼容一般接口
 	WithDetails(detail_pairs ...any) EE
+	// SetDetails 添加动态数据
 	SetDetails(details map[string]any) EE
+	// SetDetail 设置单个动态数据
 	SetDetail(key string, value any) EE
 
 	// 类似[Detailer.Details]，但不会返回nil，如果没有数据，则会初始化

@@ -4,8 +4,8 @@ import (
 	"fmt"
 
 	"github.com/gongt/go/internal/myenv"
-	"github.com/gongt/go/pkg/signals"
 	"github.com/gongt/go/tools/codegen"
+	"github.com/gongt/go/x/lifecycle/app/quit"
 )
 
 const MAGIC_STRING = "9ed0de76-4d48-4068-b392-a152cd6d3ab1"
@@ -17,7 +17,7 @@ type Options struct {
 }
 
 func main() {
-	defer signals.AppQuit.Finalize()
+	defer quit.Finalize()
 
 	env := myenv.Must1(codegen.CreateEnvironment("github.com/gongt/go/cmd/inject-logger", MAGIC_STRING))
 
@@ -43,5 +43,5 @@ func main() {
 
 	myenv.Must(fileWriter.WriteFile())
 
-	signals.AppQuit.Set(0)
+	quit.SetCode(0)
 }

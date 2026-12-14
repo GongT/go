@@ -1,10 +1,10 @@
 package endian
 
 import (
-	"log"
 	"math"
 
 	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/logger"
 )
 
 // uint8
@@ -59,7 +59,7 @@ func fromByte(b uint8) bool {
 	case 0:
 		return false
 	default:
-		log.Printf("Invalid boolean value: %v\n", b)
+		logger.Errorf("Invalid boolean value: %v\n", b)
 		return false
 	}
 }

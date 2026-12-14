@@ -1,7 +1,7 @@
 package signals
 
 import (
-	"log"
+	"fmt"
 	"os"
 	"os/signal"
 	"syscall"
@@ -56,24 +56,24 @@ func (h *SignalHandler) Wait() {
 		c := h.counter
 
 		if h.counter >= 3 {
-			log.Println("收到3次中断信号，强制退出")
+			fmt.Println("收到3次中断信号，强制退出")
 			select {
 			case <-time.After(5 * time.Second):
-				log.Println("程序未能在5秒内退出")
+				fmt.Println("程序未能在5秒内退出")
 			case h.killChan <- true:
 				// 成功
 			}
 			os.Exit(1)
 		} else if c == 1 {
-			log.Printf("收到中断信号%s，准备退出……", s)
+			fmt.Printf("收到中断信号%s，准备退出……\n", s)
 		} else {
-			log.Printf("收到%d次中断信号%s", c, s)
+			fmt.Printf("收到%d次中断信号%s\n", c, s)
 		}
 
 		select {
 		case h.stopChan <- c - 1:
 		default:
-			log.Println("无人接收中断信号？")
+			fmt.Println("无人接收中断信号？")
 		}
 	}
 }

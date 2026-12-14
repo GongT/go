@@ -1,11 +1,11 @@
 package ftools
 
 import (
-	"log"
 	"slices"
 	"testing"
 
 	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/x/logger"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -115,5 +115,5 @@ func TestEnv(t *testing.T) {
 	assert.NotNil(t, r)
 	assert.True(t, r.Len() >= 0)
 
-	log.Println(r.String())
+	logger.Info(r.String())
 }

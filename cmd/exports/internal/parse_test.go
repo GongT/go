@@ -1,7 +1,6 @@
 package internal
 
 import (
-	"log"
 	"os"
 	"strings"
 	"testing"
@@ -9,6 +8,7 @@ import (
 	"github.com/gongt/go/internal/myenv"
 	"github.com/gongt/go/tools/codegen"
 	"github.com/gongt/go/x/errors/errfmt"
+	"github.com/gongt/go/x/logger"
 	"github.com/gongt/go/x/system/fpath"
 	"github.com/stretchr/testify/require"
 )
@@ -20,7 +20,7 @@ func Test_ParseFiles(t *testing.T) {
 
 	f := fpath.New(me).Join("exports/internal")
 	errfmt.NoError(t, f.RealpathExisting())
-	log.Printf("输入: %s", f.Raw())
+	logger.Infof("输入: %s", f.Raw())
 
 	buff, err := ParseFiles(codegen.TestingEnvironment(t), f.Immutable())
 
@@ -36,7 +36,7 @@ func Test_ParseFiles(t *testing.T) {
 	defer func() {
 		if t.Failed() {
 			debugFile := f.Immutable().Join("../.debug.go")
-			log.Printf("测试失败，调试文件: %s", debugFile)
+			logger.Infof("测试失败，调试文件: %s", debugFile)
 			os.WriteFile(debugFile.Raw(), buff.Bytes(), 0644)
 		}
 	}()

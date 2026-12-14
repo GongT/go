@@ -3,12 +3,12 @@ package internal
 import (
 	"bytes"
 	"fmt"
-	"log"
 	"os"
 	"strings"
 
 	"github.com/gongt/go/x/errors"
 	"github.com/gongt/go/x/ifaces"
+	"github.com/gongt/go/x/logger"
 	"github.com/gongt/go/x/sourcecode"
 	"github.com/gongt/go/x/system/fpath"
 	"github.com/gongt/go/x/system/terminal"
@@ -96,7 +96,7 @@ func (w *SafeTextWriter) ForceOverride() error {
 		return errors.Extend(err, "文件重命名错误").WithDetails("from", temp.Raw(), "to", w.path.Raw())
 	}
 
-	log.Printf("写入%d字节，文件: %s", len(bytes), w.path.Raw())
+	logger.Infof("写入%d字节，文件: %s", len(bytes), w.path.Raw())
 
 	return nil
 }

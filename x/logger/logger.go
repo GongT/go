@@ -13,6 +13,7 @@ import (
 	"sync/atomic"
 
 	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/lifecycle/app/quit"
 )
 
 const (
@@ -104,6 +105,9 @@ func Init(options ...Option) error {
 	if err != nil {
 		return err
 	}
+
+	quit.Register(global.logger)
+
 	if err := publishRunDir(rt); err != nil {
 		return stderrors.Join(err, rt.close())
 	}

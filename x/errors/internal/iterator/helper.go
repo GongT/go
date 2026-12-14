@@ -1,7 +1,7 @@
 package iterator
 
 import (
-	"log"
+	"fmt"
 	"strconv"
 )
 
@@ -9,14 +9,14 @@ func GetCode(err error) (int, bool) {
 	for details := range IterEveryDetail(err) {
 		if code, ok := details["code"]; ok {
 			if codeInt, ok := convertErrorCode(code); ok {
-				// log.Println("找到错误码:", codeInt)
+				// logger.Infof("找到错误码: %d", codeInt)
 				return codeInt, true
 			}
 		}
 		// 没有code字段或不可用，继续查找
 	}
 
-	// log.Println("未找到错误码")
+	// logger.Info("未找到错误码")
 	return -1, false
 }
 
@@ -63,11 +63,11 @@ func convertErrorCode(value any) (codeInt int, ok bool) {
 			codeInt = parsedCode
 			ok = true
 		} else {
-			log.Printf(`无法将错误码字符串"%s"转换为整数: %v\n`, code, err)
+			fmt.Printf(`无法将错误码字符串"%s"转换为整数: %v\n`, code, err)
 			ok = false
 		}
 	default:
-		log.Printf("未知的错误码类型: %#v\n", code)
+		fmt.Printf("未知的错误码类型: %#v\n", code)
 		ok = false
 	}
 	if ok == false && codeInt == 0 {

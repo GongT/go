@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/goforj/godump"
 	"github.com/gongt/go/x/errors"
 	"github.com/gongt/go/x/errors/errfmt/internal/color_builder"
 	"github.com/gongt/go/x/errors/internal"
@@ -46,6 +47,19 @@ func check_join(sb SB, err error) {
 	}
 }
 
+func findDetailer(err error) (detailer, bool) {
+	for {
+		if d, ok := err.(detailer); ok {
+			return d, true
+		}
+		if u, ok := err.(internal.UnWrap); ok {
+			err = u.Unwrap()
+			continue
+		}
+		return nil, false
+	}
+}
+
 func formatErrorOne(sb SB, err error, level uint) {
 	if level == 0 {
 		c := CSI.Swap | CSI.Fore | CSI.Red
@@ -55,8 +69,12 @@ func formatErrorOne(sb SB, err error, level uint) {
 
 		sb.WriteLine("%s%s", err.Error(), CSI.Bold.ToReset())
 
-		if _, ok := err.(detailer); ok {
+		if _, ok := findDetailer(err); ok {
 			formatDetails(sb, err, level) // details 会遍历整个树，所以只需要在开头输出一次
+		} else {
+			c := CSI.Fore | CSI.Gray
+			godump.Dump(err)
+			sb.Write(" %s无附加数据%s\n", c, c.ToReset())
 		}
 	} else {
 		c := CSI.Swap | CSI.Fore | CSI.Yellow | CSI.Bold

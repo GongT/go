@@ -7,11 +7,11 @@ import (
 	"go/scanner"
 	"go/token"
 	"go/types"
-	"log"
 	"strings"
 
 	"github.com/gongt/go/x/errors"
 	"github.com/gongt/go/x/ifaces"
+	"github.com/gongt/go/x/logger"
 	"github.com/gongt/go/x/sourcecode/internal/stl"
 	CSI "github.com/gongt/go/x/types/string/csi"
 	writercache "github.com/gongt/go/x/types/string/writer_cache"
@@ -223,16 +223,16 @@ func (c GoFileBuffer) finalize() error {
 	if len(code) == 0 {
 		return errors.NewAnonymous("生成的代码为空")
 	}
-	log.Printf("生成了%d个字节", len([]byte(code)))
+	logger.Infof("生成了%d个字节", len([]byte(code)))
 
 	src, err := format.Source([]byte(code))
 	if err != nil {
-		log.Println("代码格式化错误")
+		logger.Error("代码格式化错误")
 		return errors.Extend(err, "代码格式化错误")
 	}
 
 	c.formatted = src
-	log.Println("格式化结果成功")
+	logger.Info("格式化结果成功")
 
 	c.Close()
 	return nil

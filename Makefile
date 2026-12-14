@@ -10,10 +10,10 @@ $(DEBUG_DIR) $(RELEASE_DIR):
 	@mkdir -p $@
 
 compile: gen
-	@go build ./pkg/... ./cmd/...
+	@go build ./x/... ./tools/... ./cmd/...
 
 gen:
-	@go generate ./pkg/... ./cmd/...
+	@go generate ./x/... ./cmd/...
 
 build: $(DEBUG_DIR) $(RELEASE_DIR) gen
 	@for dir in $(shell find ./cmd -mindepth 1 -maxdepth 1 -type d); do \
@@ -23,7 +23,7 @@ build: $(DEBUG_DIR) $(RELEASE_DIR) gen
 	done
 
 test: $(DEBUG_DIR) $(RELEASE_DIR)
-	@go test ./pkg/... ./cmd/... -coverprofile=target/coverage.out
+	@go test ./x/... ./tools/... ./cmd/... -coverprofile=target/coverage.out
 
 coverage: test
 	@go tool cover -html=target/coverage.out -o=target/coverage.html

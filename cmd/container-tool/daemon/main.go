@@ -1,8 +1,6 @@
 package main
 
-import (
-	"github.com/gongt/go/pkg/signals"
-)
+import "github.com/gongt/go/x/lifecycle/app/quit"
 
 const MAGIC_STRING = "4d62e53c-47e3-4165-b97c-5bd72ae850c6"
 
@@ -11,7 +9,7 @@ type Options struct {
 }
 
 func main() {
-	defer signals.AppQuit.Finalize()
+	defer quit.Finalize()
 
-	signals.AppQuit.Set(0)
+	quit.SetCode(0)
 }

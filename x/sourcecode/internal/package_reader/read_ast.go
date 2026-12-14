@@ -4,11 +4,11 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
-	"log"
 	"sync"
 
 	"github.com/goforj/godump"
 	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/logger"
 	"github.com/gongt/go/x/sourcecode/internal/ast_reader"
 	"github.com/gongt/go/x/sourcecode/internal/shared"
 	"github.com/gongt/go/x/system/fpath"
@@ -97,9 +97,9 @@ func (p *PackageReader) callAstLoad(mode packages.LoadMode) ([]*packages.Package
 	result := make(map[string]ast_reader.FileInfo)
 	for pkg := range packages.Postorder(pkgs) {
 		if len(pkg.Errors) > 0 {
-			log.Printf("包%s解析失败:\n", pkg.ID)
+			logger.Errorf("包%s解析失败:", pkg.ID)
 			for index, suberr := range pkg.Errors {
-				log.Printf("  - %d: %v", index, suberr)
+				logger.Errorf("  - %d: %v", index, suberr)
 			}
 		}
 		if pkg.Module != nil {
@@ -113,14 +113,14 @@ func (p *PackageReader) callAstLoad(mode packages.LoadMode) ([]*packages.Package
 		for _, ast := range pkg.Syntax {
 			path := fset.Position(ast.FileStart).Filename
 			if path == "" {
-				log.Println("文件没有对应的文件名")
+				logger.Error("文件没有对应的文件名")
 				godump.Dump(ast)
 				continue
 			}
 
 			content, ok := contentMap[path]
 			if !ok {
-				log.Printf("文件%s没有对应的内容\n", path)
+				logger.Errorf("文件%s没有对应的内容", path)
 			}
 
 			result[path] = ast_reader.NewFileInfo(ast, fset, path, content, pkgRead)

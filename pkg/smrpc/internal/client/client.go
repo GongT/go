@@ -1,10 +1,9 @@
 package client
 
 import (
-	"log"
-
 	"github.com/gongt/go/pkg/smrpc/internal/peer"
 	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/logger"
 )
 
 type Client struct {
@@ -29,10 +28,10 @@ func (c *Client) Start() error {
 		for {
 			n, err := socket.Read(buff)
 			if err != nil {
-				log.Printf("读取数据失败: %v\n", err)
+				logger.Errorf("读取数据失败: %v", err)
 				return
 			}
-			log.Printf("收到数据: %s\n", string(buff[:n]))
+			logger.Infof("收到数据: %s", string(buff[:n]))
 		}
 	}()
 
