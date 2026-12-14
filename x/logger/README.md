@@ -46,7 +46,7 @@ if err := logger.Set(logger.Console(slog.LevelInfo), logger.File(slog.LevelWarn)
 }
 ```
 
-路径、标签和保留策略只能在初始化时设置。本包便捷日志方法不返回写入错误；如需处理错误，可使用 `LogE` 或 `LogAttrs`，也可用 `LastError` 查询最近一次本包便捷调用的错误。标准 slog 方法遵循标准库语义，会丢弃 handler 的写入错误，也不会更新本包的 `LastError`。
+路径、标签和保留策略只能在初始化时设置。本包便捷日志方法与标准 slog 方法一样，不返回或保存写入错误；如需处理错误，可使用 `LogE` 或 `LogAttrs`。懒初始化失败时，有错误返回值的包级入口会返回初始化错误；`Default` 和其他无错误返回值的入口会触发 panic。
 
 ## 日志目录和子日志
 
@@ -89,7 +89,7 @@ requestLog.Info("请求完成", "status", 200)
 
 可用方法为 `Trace`、`Debug`、`Info`、`Warn`、`Error`，以及对应的 `*Context` 方法。`LevelTrace` 是低于 `slog.LevelDebug` 的跟踪级别；`LevelSpecial` 用于特殊消息。`Enabled(ctx, level)` 可检查指定级别是否会进入任一输出目标。`Log(ctx, level, message, args...)` 和 `LogAttrs(ctx, level, message, attrs...)` 提供通用结构化写入。
 
-普通消息支持 `string`、`colors.ColorString`、`fmt.Stringer` 和 `colors.FormatterRecord`。其他类型会通过错误返回或 `LastError` 显式报告。属性使用 `slog` 的键值对或 `slog.Attr`：
+普通消息支持 `string`、`colors.ColorString`、`fmt.Stringer` 和 `colors.FormatterRecord`。使用 `LogE` 或 `LogAttrs` 时，不支持的消息类型会返回错误；便捷日志方法不会返回或保存该错误。属性使用 `slog` 的键值对或 `slog.Attr`：
 
 ```go
 requestLog.With("request_id", "abc").WithGroup("http").Info(

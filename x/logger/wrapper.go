@@ -10,10 +10,22 @@ import (
 )
 
 // Set 动态更新默认日志的级别或控制台启用状态。
-func Set(options ...Option) error { return Default().Set(options...) }
+func Set(options ...Option) error {
+	logger, err := core.DefaultE()
+	if err != nil {
+		return err
+	}
+	return logger.Set(options...)
+}
 
 // Close 关闭默认日志所属的共享运行时及其所有日志文件。
-func Close() error { return Default().Close() }
+func Close() error {
+	logger, err := core.DefaultE()
+	if err != nil {
+		return err
+	}
+	return logger.Close()
+}
 
 // Extend 基于默认日志创建子日志，继承其文件、级别和标签状态。
 func Extend(tag string) *Logger { return Default().Extend(tag) }
@@ -82,7 +94,7 @@ func LogE(ctx context.Context, level slog.Level, message any, args ...any) error
 	return core.LogAtE(ctx, level, message, callerPC(0), args...)
 }
 
-// Log 按指定级别向默认日志写入消息和属性；错误可通过 LastError 查询。
+// Log 按指定级别向默认日志写入消息和属性，不返回格式化或输出错误。
 func Log(ctx context.Context, level slog.Level, message any, args ...any) {
 	core.LogAt(ctx, level, message, callerPC(0), args...)
 }
@@ -94,9 +106,6 @@ func LogAttrs(ctx context.Context, level slog.Level, message any, attrs ...slog.
 
 // Special 向默认日志写入特殊消息；消息绕过普通级别过滤，但仍受标签规则控制。
 func Special(message SpecialMessage) error { return core.SpecialAt(message, callerPC(0)) }
-
-// LastError 返回默认日志最近一次便捷日志调用的错误，不会清除该错误。
-func LastError() error { return Default().LastError() }
 
 // Tracef 格式化消息并以跟踪级别写入默认日志。
 //

@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/gongt/go/internal/myenv"
@@ -138,8 +139,10 @@ func TestSlogDefaultIntegration(t *testing.T) {
 	writeErr := stderrors.New("控制台写入失败")
 	controller.writer = failingConsoleWriter{err: writeErr}
 	slog.Warn("标准调用不返回错误")
-	assert.NoError(t, Default().LastError())
+	assert.NotPanics(t, func() { Default().Warn("便捷调用不返回错误") })
 	assert.ErrorIs(t, Default().LogE(context.Background(), LevelWarn, "显式错误"), writeErr)
+	controller.writer = &output
+	assert.NoError(t, Default().LogE(context.Background(), LevelWarn, "恢复后的调用"))
 	require.NoError(t, Default().Close())
 	assert.Same(t, installed, slog.Default())
 	slog.Error("关闭后不恢复默认值")
@@ -156,10 +159,33 @@ func TestSlogLazyInitialization(t *testing.T) {
 
 	// 懒初始化不修改 slog 默认值，也不能随后通过 Init 重复初始化。
 	logger := Default()
-	require.NoError(t, logger.LastError())
 	assert.Same(t, previous, slog.Default())
 	assert.ErrorIs(t, Init(), ErrAlreadyInit)
 	assert.Same(t, previous, slog.Default())
+	require.NoError(t, logger.Close())
+}
+
+func TestConcurrentLazyInitialization(t *testing.T) {
+	myenv.RedirectDebugTesting(t)
+	if !runSlogTestProcess(t) {
+		return
+	}
+	t.Setenv("LOGGER_RUN_DIR", t.TempDir())
+
+	// 并发懒初始化只发布一个完整的默认实例。
+	results := make(chan *Logger, 20)
+	var workers sync.WaitGroup
+	for range cap(results) {
+		workers.Go(func() {
+			results <- Default()
+		})
+	}
+	workers.Wait()
+	close(results)
+	logger := Default()
+	for result := range results {
+		assert.Same(t, logger, result)
+	}
 	require.NoError(t, logger.Close())
 }
 

@@ -59,7 +59,7 @@ var (
 func Init(options ...Option) error { return core.Init(options...) }
 
 // Default 返回默认日志；首次调用时若尚未初始化，则按默认配置懒初始化。
-// 懒初始化不会设置 slog 默认日志，初始化错误可通过返回实例的 LastError 查询。
+// 懒初始化不会设置 slog 默认日志；初始化失败时触发 panic。
 func Default() *Logger { return core.Default() }
 
 // Create 在当前运行目录中创建独立日志文件，级别默认继承自默认日志。

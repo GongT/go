@@ -48,8 +48,6 @@ type Logger struct {
 	file           *trackedFile
 	handler        slog.Handler
 	consoleEnabled *atomic.Bool
-	lastMu         sync.Mutex
-	lastErr        error
 }
 
 // loggerNode 保存日志实例的身份、标签继承关系和标签覆盖状态。
@@ -74,7 +72,7 @@ var nextNodeID atomic.Uint64
 
 var global struct {
 	sync.Mutex
-	initialized bool
+	initialized atomic.Bool // 是否已初始化，不会变回false
 	logger      *Logger
 	runtime     *runtimeState
 }
@@ -83,7 +81,7 @@ var global struct {
 func Init(options ...Option) error {
 	global.Lock()
 	defer global.Unlock()
-	if global.initialized {
+	if global.initialized.Load() {
 		return ErrAlreadyInit
 	}
 	if err := loadEnvironmentTags(); err != nil {
@@ -109,45 +107,53 @@ func Init(options ...Option) error {
 	global.runtime = rt
 	global.logger = newLogger(rt, nil, cfg.tag, nil)
 	global.logger.node.setLevels(cfg)
-	global.initialized = true
 	quit.Register(global.logger)
 	global.logger.EnableTag() // 默认情况下，包级日志忽略 DEBUG 强制启用
 	global.logger.Debug(fmt.Sprintf("日志创建成功 | %s", rt.mainFile.path))
 	slog.SetDefault(slog.New(global.logger.handler))
+	global.initialized.Store(true)
 	return nil
 }
 
 // Default 返回包级默认日志实例；首次调用时会按默认配置懒初始化。
 func Default() *Logger {
-	global.Lock()
-	defer global.Unlock()
-	if !global.initialized {
+	logger, err := DefaultE()
+	if err != nil {
+		panic(errors.Extend(err, "初始化默认日志失败"))
+	}
+	return logger
+}
+
+func DefaultE() (*Logger, error) {
+	if !global.initialized.Load() {
+		global.Lock()
+		defer global.Unlock()
+		if global.initialized.Load() {
+			return global.logger, nil
+		}
+
 		cfg := defaultConfig()
 		rt, err := newRuntime(cfg)
 		if err != nil {
-			logger := newLogger(nil, nil, "", nil)
-			logger.setError(err)
-			return logger
+			return nil, err
 		}
 		if err := publishRunDir(rt); err != nil {
-			logger := newLogger(nil, nil, "", nil)
-			logger.setError(stderrors.Join(err, rt.close()))
-			return logger
+			return nil, stderrors.Join(err, rt.close())
 		}
 		global.runtime = rt
 		global.logger = newLogger(rt, nil, cfg.tag, nil)
-		global.initialized = true
 		global.logger.EnableTag() // 默认情况下，包级日志忽略 DEBUG 强制启用
 		global.logger.Debug(fmt.Sprintf("日志创建成功 | %s", rt.mainFile.path))
+		global.initialized.Store(true)
 	}
-	return global.logger
+	return global.logger, nil
 }
 
 // Create 创建与默认实例相互独立的日志实例，并在当前运行目录中打开子日志文件。
 func Create(options ...Option) (*Logger, error) {
-	base := Default()
-	if base.runtime == nil {
-		return nil, base.LastError()
+	base, err := DefaultE()
+	if err != nil {
+		return nil, err
 	}
 	if base.runtime.isClosingOrClosed() {
 		return nil, ErrClosed
@@ -267,25 +273,6 @@ func (l *Logger) Enabled(ctx context.Context, level slog.Level) bool {
 	return l.handler.Enabled(ctx, level)
 }
 
-// LastError 返回最近一次便捷日志调用遇到的写入错误，不会清除该错误。
-func (l *Logger) LastError() error {
-	if l == nil {
-		return nil
-	}
-	l.lastMu.Lock()
-	defer l.lastMu.Unlock()
-	return l.lastErr
-}
-
-func (l *Logger) setError(err error) {
-	if l == nil || err == nil {
-		return
-	}
-	l.lastMu.Lock()
-	l.lastErr = err
-	l.lastMu.Unlock()
-}
-
 // LogE 按指定级别写入日志，并直接返回格式化或输出错误。
 func (l *Logger) LogE(ctx context.Context, level slog.Level, message any, args ...any) error {
 	return l.logE(ctx, level, message, callerPC(3), args...)
@@ -298,11 +285,6 @@ func (l *Logger) logE(ctx context.Context, level slog.Level, message any, pc uin
 		}
 	}
 	if l == nil || l.handler == nil {
-		if l != nil {
-			if err := l.LastError(); err != nil {
-				return err
-			}
-		}
 		return ErrNotInitialized
 	}
 	if !l.handler.Enabled(ctx, level) {
@@ -327,15 +309,14 @@ func (l *Logger) logE(ctx context.Context, level slog.Level, message any, pc uin
 	return nil
 }
 
-// Log 按指定级别写入日志；发生错误时可通过 LastError 查询。
+// Log 按指定级别写入日志，不返回格式化或输出错误。
 func (l *Logger) Log(ctx context.Context, level slog.Level, message any, args ...any) {
 	l.logConvenience(ctx, level, message, callerPC(3), args...)
 }
 
 func (l *Logger) logConvenience(ctx context.Context, level slog.Level, message any, pc uintptr, args ...any) {
-	if err := l.logE(ctx, level, message, pc, args...); err != nil {
-		l.setError(err)
-	}
+	// 与 slog 的便捷方法一致，不返回或保存写入错误。
+	_ = l.logE(ctx, level, message, pc, args...)
 }
 
 // Trace 写入跟踪级别日志。
@@ -401,9 +382,6 @@ func (l *Logger) special(ctx context.Context, message SpecialMessage, pc uintptr
 		return ErrClosed
 	}
 	if l.runtime == nil {
-		if err := l.LastError(); err != nil {
-			return err
-		}
 		return ErrNotInitialized
 	}
 	if message == nil {
@@ -474,9 +452,6 @@ func (l *Logger) Release() error {
 		return ErrNotInitialized
 	}
 	if l.runtime == nil {
-		if err := l.LastError(); err != nil {
-			return err
-		}
 		return ErrNotInitialized
 	}
 	return l.controller().release(l.node)
@@ -484,11 +459,6 @@ func (l *Logger) Release() error {
 
 func (l *Logger) resourceStatus() error {
 	if l == nil || l.node == nil || l.runtime == nil {
-		if l != nil {
-			if err := l.LastError(); err != nil {
-				return err
-			}
-		}
 		return ErrNotInitialized
 	}
 	if l.runtime.isClosingOrClosed() {
@@ -595,13 +565,21 @@ func LogAt(ctx context.Context, level slog.Level, message any, pc uintptr, args 
 }
 
 func LogAtE(ctx context.Context, level slog.Level, message any, pc uintptr, args ...any) error {
-	return Default().logE(ctx, level, message, pc, args...)
+	logger, err := DefaultE()
+	if err != nil {
+		return err
+	}
+	return logger.logE(ctx, level, message, pc, args...)
 }
 
 func LogAttrsAt(ctx context.Context, level slog.Level, message any, pc uintptr, attrs ...slog.Attr) error {
-	return Default().logE(ctx, level, message, pc, attrsToArgs(attrs)...)
+	return LogAtE(ctx, level, message, pc, attrsToArgs(attrs)...)
 }
 
 func SpecialAt(message SpecialMessage, pc uintptr) error {
-	return Default().special(context.Background(), message, pc)
+	logger, err := DefaultE()
+	if err != nil {
+		return err
+	}
+	return logger.special(context.Background(), message, pc)
 }

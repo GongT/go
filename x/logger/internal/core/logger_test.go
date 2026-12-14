@@ -96,7 +96,6 @@ func TestRoutingFormatsConsoleAndJSON(t *testing.T) {
 	var untagged map[string]any
 	require.NoError(t, json.Unmarshal([]byte(lines[2]), &untagged))
 	assert.NotContains(t, untagged, "tag")
-	assert.NoError(t, logger.LastError())
 }
 
 func TestLevelInheritanceAndRouting(t *testing.T) {

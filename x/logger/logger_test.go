@@ -8,6 +8,7 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"os/exec"
 	"strings"
 	"testing"
 
@@ -96,4 +97,30 @@ func TestPublicLoggerAPI(t *testing.T) {
 		}
 	}
 	assert.Len(t, found, 7)
+}
+
+func TestLazyInitializationFailure(t *testing.T) {
+	myenv.RedirectDebugTesting(t)
+	if os.Getenv("LOGGER_PUBLIC_FAILURE_TEST") != "1" {
+		cmd := exec.Command(os.Args[0], "-test.run=^TestLazyInitializationFailure$")
+		cmd.Env = append(os.Environ(), "LOGGER_PUBLIC_FAILURE_TEST=1")
+		output, err := cmd.CombinedOutput()
+		require.NoError(t, err, "独立进程测试失败：%s", output)
+		return
+	}
+
+	// 惰性初始化失败时，有错误返回值的入口直接返回原始错误。
+	t.Setenv("LOGGER_RUN_DIR", "")
+	t.Setenv("DEBUG", "[")
+	_, err := Create(Store("child.jsonl"))
+	require.ErrorContains(t, err, "DEBUG标签通配符无效")
+	assert.ErrorContains(t, Set(File(LevelInfo)), "DEBUG标签通配符无效")
+	assert.ErrorContains(t, Close(), "DEBUG标签通配符无效")
+	assert.ErrorContains(t, LogE(context.Background(), LevelInfo, "消息"), "DEBUG标签通配符无效")
+	assert.ErrorContains(t, LogAttrs(context.Background(), LevelInfo, "消息"), "DEBUG标签通配符无效")
+	assert.ErrorContains(t, Special(publicSpecial{}), "DEBUG标签通配符无效")
+
+	// 无错误返回值的入口不会静默忽略初始化失败。
+	assert.Panics(t, func() { Default() })
+	assert.Panics(t, func() { Info("消息") })
 }
