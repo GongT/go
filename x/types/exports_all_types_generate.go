@@ -17,7 +17,7 @@ import (
 	pkg7 "github.com/gongt/go/internal/types/slices"
 )
 
-// - ./internal/types/collection/collection.go
+/* ------------------ ./internal/types/collection/collection.go ------------------- */
 
 // Collection 任意类型指针的可重复的集合
 type Collection[T comparable] = pkg0.Collection[T]
@@ -26,12 +26,12 @@ type RemoveFunc = pkg0.RemoveFunc
 // SharedCollection 线程安全的 [Collection]
 type SharedCollection[T comparable] = pkg0.SharedCollection[T]
 
-// - ./internal/types/config_loader/config_regexp.go
+/* --------------- ./internal/types/config_loader/config_regexp.go ---------------- */
 
 // Regexp 是一个包装了 regexp.Regexp 的结构体，用于从配置文件中读取
 type Regexp = pkg1.Regexp
 
-// - ./internal/types/iterator/error_handler.go
+/* ------------------ ./internal/types/iterator/error_handler.go ------------------ */
 
 // 错误回调，如果返回 true，则继续迭代，返回 false，则停止迭代
 type ErrorHandler = pkg2.ErrorHandler
@@ -75,20 +75,21 @@ func RecordAllErrorsContinue() (pkg2.ErrorHandler, *pkg2.ErrorsHolder) {
 	return pkg2.RecordAllErrorsContinue()
 }
 
-// - ./internal/types/iterator/sorted_map.go
+/* ------------------- ./internal/types/iterator/sorted_map.go -------------------- */
 
+// SortedMap 返回一个按key升序排序的迭代器
 func SortedMap[K pkg4.Ordered, V any](arg1 map[K]V) pkg3.Seq2[K, V] {
 	return pkg2.SortedMap(arg1)
 }
 
-// - ./internal/types/numbers/uid.go
+/* ----------------------- ./internal/types/numbers/uid.go ------------------------ */
 
 // 从1开始自增
 func GetId() uint64 {
 	return pkg5.GetId()
 }
 
-// - ./internal/types/sets/array_set.go
+/* ---------------------- ./internal/types/sets/array_set.go ---------------------- */
 
 // Set 集合的数组简易实现，适合只有几个元素的情况
 type Set[T comparable] = pkg6.Set[T]
@@ -96,14 +97,14 @@ type Set[T comparable] = pkg6.Set[T]
 // SharedSet 线程安全的 [Set]
 type SharedSet[T comparable] = pkg6.SharedSet[T]
 
-// - ./internal/types/slices/fill.go
+/* ----------------------- ./internal/types/slices/fill.go ------------------------ */
 
 // Fill 填充切片
 func Fill[E any](arg1 []E, arg2 E) {
 	pkg7.Fill(arg1, arg2)
 }
 
-// - ./internal/types/slices/filter.go
+/* ---------------------- ./internal/types/slices/filter.go ----------------------- */
 
 // MapOf 生成一个map，key为keys中的元素，value为value
 func MapOf[K comparable, V any](arg1 []K, arg2 V) map[K]V {
@@ -124,6 +125,6 @@ func IntersectInplace[T comparable](arg1 *[]T, arg2 []T) {
 	pkg7.IntersectInplace(arg1, arg2)
 }
 
-// - ./internal/types/slices/remove.go
+/* ---------------------- ./internal/types/slices/remove.go ----------------------- */
 
 // 没有公开符号

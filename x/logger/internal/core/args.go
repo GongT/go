@@ -64,20 +64,34 @@ func ApplyOptions(opts *LoggerOptions) {
 }
 
 type loggerOptions struct {
-	Verbose   func(int)    `long:"verbose" short:"v" description:"启用详细输出，重复启用TRACE级别" hidden:"1"`
+	Verbose   func()       `long:"verbose" short:"v" description:"启用详细输出，重复启用TRACE级别"`
 	LogLevel  func(string) `long:"log-level" description:"日志级别" choice:"trace" choice:"debug" choice:"info" choice:"warn" choice:"error" choice:"none" default:"info"`
 	DebugTags func(string) `env:"DEBUG" description:"调试标签筛选，多个标签用逗号分隔"`
 }
 
 func ApplyParser(parser *flags.Parser) {
+	verboseLevel := 0
+
 	o := loggerOptions{
-		Verbose: func(i int) {
-			if i > 0 {
-				Default().Set(log_verbose_level(i))
+		Verbose: func() {
+			verboseLevel++
+			if verboseLevel == 1 || verboseLevel == 2 {
+				Default().Set(log_verbose_level(verboseLevel))
 			}
 		},
 		LogLevel: func(s string) {
-			Default().Set(log_level(s)...)
+			vl := 0
+			switch s {
+			case "trace":
+				vl = 2
+			case "debug":
+				vl = 1
+			}
+
+			if verboseLevel == 0 || vl > verboseLevel {
+				Default().Set(log_level(s)...)
+				verboseLevel = vl
+			}
 		},
 		DebugTags: func(s string) {
 			ApplyTags(s)

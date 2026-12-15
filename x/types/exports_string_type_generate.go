@@ -7,82 +7,106 @@ package types
 
 import ()
 
-// - ./internal/string/any_builder/any_builder.go
+/* ------------------ ./internal/std/stacktrace/default_impl.go ------------------- */
 
 // 没有公开符号
 
-// - ./internal/string/closable/bytes.go
+/* --------------------- ./internal/std/stacktrace/helpers.go --------------------- */
 
 // 没有公开符号
 
-// - ./internal/string/closable/string.go
+/* --------------------- ./internal/std/stacktrace/printer.go --------------------- */
 
 // 没有公开符号
 
-// - ./internal/string/colors/formatter.go
+/* ---------------- ./internal/std/stacktrace/printer_colorful.go ----------------- */
 
 // 没有公开符号
 
-// - ./internal/string/colors/message.go
+/* ---------------------- ./internal/std/stacktrace/type.go ----------------------- */
 
 // 没有公开符号
 
-// - ./internal/string/colors/raw.go
+/* ----------------- ./internal/string/any_builder/any_builder.go ----------------- */
 
 // 没有公开符号
 
-// - ./internal/string/colors/string.go
+/* --------------------- ./internal/string/closable/bytes.go ---------------------- */
 
 // 没有公开符号
 
-// - ./internal/string/colors/style.go
+/* --------------------- ./internal/string/closable/string.go --------------------- */
 
 // 没有公开符号
 
-// - ./internal/string/csi/colors.go
+/* -------------------- ./internal/string/colors/formatter.go --------------------- */
 
 // 没有公开符号
 
-// - ./internal/string/csi/element.go
+/* --------------------- ./internal/string/colors/message.go ---------------------- */
 
 // 没有公开符号
 
-// - ./internal/string/csi/sequence.go
+/* ----------------------- ./internal/string/colors/raw.go ------------------------ */
 
 // 没有公开符号
 
-// - ./internal/string/iterator/fields.go
+/* ---------------------- ./internal/string/colors/string.go ---------------------- */
 
 // 没有公开符号
 
-// - ./internal/string/padding_builder/padding_builder.go
+/* ---------------------- ./internal/string/colors/style.go ----------------------- */
 
 // 没有公开符号
 
-// - ./internal/string/shared/shared_bytes.go
+/* ----------------------- ./internal/string/csi/colors.go ------------------------ */
 
 // 没有公开符号
 
-// - ./internal/string/strtools/case.go
+/* ----------------------- ./internal/string/csi/element.go ----------------------- */
 
 // 没有公开符号
 
-// - ./internal/string/strtools/padding.go
+/* ---------------------- ./internal/string/csi/sequence.go ----------------------- */
 
 // 没有公开符号
 
-// - ./internal/string/strtools/split_dot.go
+/* --------------------- ./internal/string/iterator/fields.go --------------------- */
 
 // 没有公开符号
 
-// - ./internal/string/strtools/tiny_hash.go
+/* ------------------ ./internal/string/sbuild/color_builder.go ------------------- */
 
 // 没有公开符号
 
-// - ./internal/string/strtools/unsafe.go
+/* ----------------- ./internal/string/sbuild/padding_builder.go ------------------ */
 
 // 没有公开符号
 
-// - ./internal/string/writer_cache/writer_cache.go
+/* ------------------- ./internal/string/shared/shared_bytes.go ------------------- */
+
+// 没有公开符号
+
+/* ---------------------- ./internal/string/strtools/case.go ---------------------- */
+
+// 没有公开符号
+
+/* -------------------- ./internal/string/strtools/padding.go --------------------- */
+
+// 没有公开符号
+
+/* ------------------- ./internal/string/strtools/split_dot.go -------------------- */
+
+// 没有公开符号
+
+/* ------------------- ./internal/string/strtools/tiny_hash.go -------------------- */
+
+// 没有公开符号
+
+/* --------------------- ./internal/string/strtools/unsafe.go --------------------- */
+
+// 没有公开符号
+
+/* ---------------- ./internal/string/writer_cache/writer_cache.go ---------------- */
 
 // 没有公开符号

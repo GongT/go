@@ -8,6 +8,7 @@ import (
 	"slices"
 )
 
+// SortedMap 返回一个按key升序排序的迭代器
 func SortedMap[K cmp.Ordered, V any](m map[K]V) iter.Seq2[K, V] {
 	keys := make([]K, 0, len(m))
 	for k := range m {

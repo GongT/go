@@ -9,9 +9,10 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/gongt/go/internal/errfmt"
+	"github.com/gongt/go/internal/string/strtools"
 	"github.com/gongt/go/internal/types/iterator"
 	"github.com/gongt/go/tools/codegen"
+	"github.com/gongt/go/x/errors/errfmt"
 	"github.com/gongt/go/x/logger"
 	sourcecode "github.com/gongt/go/x/sourcecode"
 	"github.com/gongt/go/x/system/fpath"
@@ -34,10 +35,12 @@ func ParseFiles(env codegen.GeneratorEnvironment, dirPath *fpath.IPath) (sourcec
 
 	for _, content := range iterator.SortedMap(infoMap) {
 		if len(content.Decls) == 0 {
-			logger.Infof("文件中没有任何声明语句: %s", content.Filename)
+			logger.Errorf("文件中没有任何声明语句: %s", content.Filename)
 			continue
 		}
-		fmt.Fprintf(fsb, "// - %s\n\n", fpath.MustRelative(content.Filename, env.WorkspaceRoot()))
+		rpath := fpath.MustRelative(content.Filename, env.WorkspaceRoot())
+		fmt.Fprintf(fsb, "/* %s */\n\n", strtools.PadBoth(" "+rpath+" ", 80, '-'))
+
 		cnt := ParseFile(fsb, content)
 
 		if cnt == 0 {
@@ -63,7 +66,7 @@ func ParseFile(sb sourcecode.GoFileBuffer, fileInfo sourcecode.FileInfo) (export
 	// logger.Info(content.Package.Path())
 
 	defaultsExport := checkDefault(fileInfo)
-	logger.Infof("  - defaults export? %v", defaultsExport)
+	logger.Debugf("  - defaults export? %v", defaultsExport)
 
 	for _, decl := range fileInfo.Decls {
 		switch decl := decl.(type) {
@@ -74,7 +77,7 @@ func ParseFile(sb sourcecode.GoFileBuffer, fileInfo sourcecode.FileInfo) (export
 			}
 			exportType := isExported(decl.Doc, defaultsExport)
 			if exportType == NoExport {
-				logger.Infof("  - private symbol %s", decl.Name.Name)
+				logger.Debugf("  - private symbol %s", decl.Name.Name)
 				continue
 			}
 
@@ -86,7 +89,7 @@ func ParseFile(sb sourcecode.GoFileBuffer, fileInfo sourcecode.FileInfo) (export
 			}
 			exportType := isExported(decl.Doc, defaultsExport)
 			if exportType == NoExport {
-				logger.Infof("  - private symbol %v", decl.Specs)
+				logger.Debugf("  - private symbol %v", decl.Specs)
 				continue
 			}
 
@@ -101,11 +104,11 @@ func ParseFile(sb sourcecode.GoFileBuffer, fileInfo sourcecode.FileInfo) (export
 						exportedCount += emitVar(sb, exportType, decl.Tok == token.VAR, name.Name, fileInfo, doc)
 					}
 				default:
-					logger.Infof("Other spec type: %T", spec)
+					logger.Warnf("Other spec type: %T", spec)
 				}
 			}
 		default:
-			logger.Infof("Other declaration type: %T", decl)
+			logger.Warnf("Other declaration type: %T", decl)
 		}
 	}
 	return
@@ -117,9 +120,9 @@ func emitVar(sb sourcecode.GoFileBuffer, exportType ExportType, isVar bool, symb
 		return 0
 	}
 
-	logger.Infof("  - export variable %s", symbol)
+	logger.Debugf("  - export variable %s", symbol)
 	if sb.AddExport(exported, nil) {
-		logger.Infof("    ! duplicate, skip")
+		logger.Tracef("    ! duplicate, skip")
 		return 0
 	}
 
@@ -179,9 +182,9 @@ func emitFunc(sb sourcecode.GoFileBuffer, exportType ExportType, decl *ast.FuncD
 	if exported == "" {
 		return 0
 	}
-	logger.Infof("  - export function %s", decl.Name.Name)
+	logger.Debugf("  - export function %s", decl.Name.Name)
 	if sb.AddExport(exported, nil) {
-		logger.Infof("    ! duplicate, skip")
+		logger.Tracef("    ! duplicate, skip")
 		return 0
 	}
 
@@ -294,9 +297,9 @@ func emitType(sb sourcecode.GoFileBuffer, exportType ExportType, spec *ast.TypeS
 		return 0
 	}
 
-	logger.Infof("  - export type %s", spec.Name.Name)
+	logger.Debug("  - export type %s", spec.Name.Name)
 	if sb.AddExport(exported, nil) {
-		logger.Infof("    ! duplicate, skip")
+		logger.Tracef("    ! duplicate, skip")
 		return 0
 	}
 

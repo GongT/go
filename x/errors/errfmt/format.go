@@ -16,7 +16,7 @@ import (
 
 func FormatErrorString(e any, color bool) string {
 	sb := strings.Builder{}
-	sbuild.NewColor(&sb, color)
+	FormatErrorTo(&sb, e, color)
 	return sb.String()
 }
 
@@ -36,6 +36,8 @@ func formatError(sb sbuild.ColorBuilder, err error) {
 	c := CSI.Swap | CSI.Fore | CSI.Red
 	defer sb.Padding("%s %s", c, c.ToReset())()
 	var level uint
+	formatErrorOne(sb, err, level)
+	level++
 	for err := range helpers.IterReasonChain(err) {
 		formatErrorOne(sb, err, level)
 		level++
