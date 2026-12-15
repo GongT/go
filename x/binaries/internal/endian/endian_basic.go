@@ -3,7 +3,7 @@ package endian
 import (
 	"math"
 
-	"github.com/gongt/go/internal/errors"
+	"github.com/gongt/go/x/errors"
 	"github.com/gongt/go/x/logger"
 )
 

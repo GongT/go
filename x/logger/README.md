@@ -151,7 +151,7 @@ func clearScreen(requestLog *logger.Logger) error {
 
 - `github.com/gongt/go/x/types[/*]`
 - `github.com/gongt/go/x/system/terminal`
-- `github.com/gongt/go/internal/errors[/*]`
+- `github.com/gongt/go/x/errors[/*]`
 - `github.com/gongt/go/x/system/fpath`
 - `github.com/gongt/go/x/system/fsys`
 - `github.com/gongt/go/internal/myenv`

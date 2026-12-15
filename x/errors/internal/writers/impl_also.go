@@ -10,13 +10,13 @@ type TypesAppender interface {
 	readers.Is
 
 	// AlsoBe 添加额外的错误类型，返回this
-	AlsoBe(others ...error) ErrorEditable
+	AlsoBe(others ...error) ThisType
 }
 
 var _ TypesAppender = (*ErrorImpl)(nil)
 
 // AlsoBe implements [TypesAppender].
-func (a *ErrorImpl) AlsoBe(others ...error) ErrorEditable {
+func (a *ErrorImpl) AlsoBe(others ...error) ThisType {
 	a.OtherTypes = append(a.OtherTypes, others...)
 	return a
 }

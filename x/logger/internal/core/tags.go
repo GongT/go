@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/gongt/go/internal/errors"
+	"github.com/gongt/go/x/errors"
 )
 
 // tagSettings 保存当前进程级 DEBUG 标签规则及其解析状态。

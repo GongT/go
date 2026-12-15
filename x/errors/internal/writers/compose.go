@@ -32,7 +32,10 @@ type LimitedUsageError interface {
 	SetCode(code int) int
 }
 
+var _ LimitedUsageError = (*ErrorImpl)(nil)
 var _ ErrorEditable = (*ErrorImpl)(nil)
+
+type ThisType = LimitedUsageError
 
 // ErrorImpl 错误扩展功能的实现，但不实现error本身，需要通过组合使用
 // # 不能实现/覆盖 Error() 方法

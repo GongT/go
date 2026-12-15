@@ -30,7 +30,6 @@ func (t *ErrorTemplate) Extend(e error, args ...any) Error {
 // ExtendSkip 将err用template提前定义的错误包装起来
 //   - add: 调用栈起始深度，只对新记录生效
 //   - e: 如果为nil，则直接返回nil
-//   - template: 是 [CreateTemplate] 创建的错误模板
 //
 // 此error的字符串将被用于 [fmt.Sprintf] 格式化
 func (t *ErrorTemplate) ExtendSkip(add int, e error, args ...any) Error {

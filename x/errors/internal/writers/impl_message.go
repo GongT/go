@@ -6,7 +6,7 @@ type MessageWriter interface {
 	readers.MessageMasked
 
 	// OverrideMessage 修改错误的消息，返回this
-	OverrideMessage(msg string) ErrorEditable
+	OverrideMessage(msg string) ThisType
 }
 
 var _ MessageWriter = (*ErrorImpl)(nil)
@@ -25,7 +25,7 @@ func (m *ErrorImpl) OriginalError() string {
 }
 
 // OverrideMessage implements [MessageWriter].
-func (m *ErrorImpl) OverrideMessage(msg string) ErrorEditable {
+func (m *ErrorImpl) OverrideMessage(msg string) ThisType {
 	m.CurrentMessage = msg
 	return m
 }

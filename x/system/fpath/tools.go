@@ -54,7 +54,7 @@ func ToRelative[T1 PathLike, T2 PathLike](what_a T1, container_a T2) (string, er
 
 	rel, err := filepath.Rel(container, what)
 	if err != nil {
-		return "", PathErr.Wrap(err).WithDetails("what", what, "container", container)
+		return "", PathErr.Extend(err).WithDetails("what", what, "container", container)
 	}
 
 	if !strings.HasPrefix(rel, ".") {
@@ -67,7 +67,7 @@ func ToRelative[T1 PathLike, T2 PathLike](what_a T1, container_a T2) (string, er
 // [ToRelative]的Must版本，失败时直接panic
 func MustRelative[T1 PathLike, T2 PathLike](what T1, container T2) string {
 	if s, err := ToRelative(what, container); err != nil {
-		panic(PathErr.Wrap(err).WithDetails("what", what, "container", container))
+		panic(PathErr.Extend(err).WithDetails("what", what, "container", container))
 	} else {
 		return s
 	}
@@ -77,14 +77,14 @@ func MustRelative[T1 PathLike, T2 PathLike](what T1, container T2) string {
 func ToCwdRelative[T PathLike](p T) (string, error) {
 	cwd, err := os.Getwd()
 	if err != nil {
-		return "", PathErr.Wrap(err)
+		return "", PathErr.Extend(err)
 	}
 	return ToRelative(p, cwd)
 }
 
 func MustCwdRelative[T PathLike](p T) string {
 	if s, err := ToCwdRelative(p); err != nil {
-		panic(PathErr.Wrap(err).WithDetails("path", p))
+		panic(PathErr.Extend(err).WithDetails("path", p))
 	} else {
 		return s
 	}

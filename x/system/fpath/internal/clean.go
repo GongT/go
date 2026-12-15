@@ -4,8 +4,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/gongt/go/internal/errors"
 	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/x/errors"
 )
 
 var PathErr = errors.NewTemplate("路径错误")

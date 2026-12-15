@@ -7,6 +7,7 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/gongt/go/internal/myenv"
 	"github.com/gongt/go/x/logger/internal/shared"
 	"github.com/gongt/go/x/system/terminal"
 )
@@ -50,7 +51,7 @@ func (h *Handler) Handle(_ context.Context, record slog.Record) error {
 	}
 	line.WriteByte('[')
 
-	if terminal.ENABLE_ESCAPE {
+	if myenv.ENABLE_ESCAPE {
 		frame, _ := runtime.CallersFrames([]uintptr{record.PC}).Next()
 		line.WriteString(terminal.HyperfileText(shared.LevelName(record.Level), frame.File, frame.Line))
 	} else {

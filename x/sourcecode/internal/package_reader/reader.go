@@ -4,7 +4,7 @@ import (
 	"go/parser"
 	"os"
 
-	"github.com/gongt/go/internal/errors"
+	"github.com/gongt/go/x/errors"
 	"github.com/gongt/go/x/logger"
 	"github.com/gongt/go/x/sourcecode/internal/go_mod"
 	"github.com/gongt/go/x/system/fpath"

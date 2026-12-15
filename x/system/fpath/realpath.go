@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/gongt/go/internal/errors"
+	"github.com/gongt/go/x/errors"
 	"github.com/gongt/go/x/system/fpath/internal"
 )
 
@@ -42,7 +42,7 @@ func resolveRealpath(name string, allowMissingFinal bool, allowBrokenLink bool, 
 				}
 				return internal.Clean(candidate), nil
 			}
-			return "", PathErr.Wrap(err)
+			return "", PathErr.Extend(err)
 		}
 
 		if info.Mode()&os.ModeSymlink == 0 {
@@ -52,7 +52,7 @@ func resolveRealpath(name string, allowMissingFinal bool, allowBrokenLink bool, 
 
 		target, err := os.Readlink(candidate)
 		if err != nil {
-			return "", PathErr.Wrap(err)
+			return "", PathErr.Extend(err)
 		}
 		if !filepath.IsAbs(target) {
 			target = filepath.Join(filepath.Dir(candidate), target)
@@ -79,7 +79,7 @@ func (p *Path) Realpath() error {
 	}
 	value, err := resolveRealpath(p.value, false, true, 0)
 	if err != nil {
-		return PathErr.Wrap(err).WithDetails("path", p.value, "mode", "normal")
+		return PathErr.Extend(err).WithDetails("path", p.value, "mode", "normal")
 	}
 	p.value = value
 	p.canonicalizeCache = value
@@ -102,10 +102,10 @@ func (p *Path) RealpathExisting() error {
 	}
 	value, err := resolveRealpath(p.value, false, false, 0)
 	if err != nil {
-		return PathErr.Wrap(err).WithDetails("path", p.value, "mode", "enforce")
+		return PathErr.Extend(err).WithDetails("path", p.value, "mode", "enforce")
 	}
 	if _, err = os.Stat(value); err != nil {
-		return PathErr.Wrap(err).WithDetails("path", p.value, "mode", "enforce")
+		return PathErr.Extend(err).WithDetails("path", p.value, "mode", "enforce")
 	}
 	p.value = value
 	p.canonicalizeCache = value
@@ -126,7 +126,7 @@ func (p *Path) RealpathMissing() error {
 	}
 	value, err := resolveRealpath(p.value, true, true, 0)
 	if err != nil {
-		return PathErr.Wrap(err).WithDetails("path", p.value, "mode", "relax")
+		return PathErr.Extend(err).WithDetails("path", p.value, "mode", "relax")
 	}
 	p.value = value
 	p.canonicalizeCache = value

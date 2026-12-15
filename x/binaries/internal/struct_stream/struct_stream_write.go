@@ -5,8 +5,9 @@ import (
 	"io"
 	"math"
 
-	"github.com/gongt/go/internal/errors"
+	"github.com/gongt/go/internal/std/stacktrace"
 	"github.com/gongt/go/internal/string/strtools"
+	"github.com/gongt/go/x/errors"
 )
 
 // Write 将数据写入结构化缓冲区，前面会写入数据长度
@@ -21,7 +22,7 @@ func (sb *structuredBuffer) Write(data []byte) (int, error) {
 	}
 
 	if size > math.MaxInt32 {
-		return 0, errors.EnsureTrace(errors.ErrEntityTooLarge)
+		return 0, stacktrace.EnsureTrace(errors.ErrEntityTooLarge)
 	}
 
 	binary.LittleEndian.PutUint32(sb.size_buff, uint32(size))

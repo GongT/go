@@ -5,9 +5,9 @@ import (
 	"log"
 	"os"
 
-	"github.com/gongt/go/internal/errfmt"
-	"github.com/gongt/go/internal/errors"
 	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/errors/errfmt"
 	"github.com/gongt/go/x/lifecycle/app/internal"
 )
 
@@ -49,7 +49,7 @@ func cleanup() {
 
 	for _, r := range internal.GlobalRegistry {
 		e := r.Close()
-		r := errfmt.FormatError(e, myenv.StderrIsTerminal)
+		r := errfmt.FormatErrorString(e, myenv.StderrIsTerminal)
 		os.Stderr.WriteString(r)
 	}
 
@@ -120,11 +120,11 @@ func Fatal(e any) {
 
 	var code int
 
-	r := errfmt.FormatError(e, myenv.StderrIsTerminal)
+	r := errfmt.FormatErrorString(e, myenv.StderrIsTerminal)
 	os.Stderr.WriteString(r)
 
 	if err, ok := e.(error); ok {
-		code, _ = errors.GetCode(err)
+		code, _ = errors.With(err).GetCode()
 	}
 
 	if code == 0 {

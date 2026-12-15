@@ -8,7 +8,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/gongt/go/internal/errors"
+	"github.com/gongt/go/x/errors"
 )
 
 // consoleController 串行化控制台写入，并管理独占、排队和捕获状态。

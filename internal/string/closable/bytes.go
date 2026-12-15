@@ -4,8 +4,8 @@ import (
 	"bytes"
 	"io"
 
-	"github.com/gongt/go/internal/errors"
 	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/std/stacktrace"
 	"github.com/gongt/go/x/ifaces"
 )
 
@@ -31,7 +31,7 @@ func (b *Buffer) IsClosed() bool {
 
 func (b *Buffer) notClosed() error {
 	if b.closed {
-		return errors.EnsureTrace(io.ErrClosedPipe)
+		return stacktrace.EnsureTrace(io.ErrClosedPipe)
 	}
 	return nil
 }

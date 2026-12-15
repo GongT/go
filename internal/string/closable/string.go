@@ -4,8 +4,8 @@ import (
 	"io"
 	"strings"
 
-	"github.com/gongt/go/internal/errors"
 	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/std/stacktrace"
 	"github.com/gongt/go/x/ifaces"
 )
 
@@ -24,7 +24,7 @@ func (b *Builder) IsClosed() bool {
 
 func (b *Builder) notClosed() error {
 	if b.closed {
-		return errors.EnsureTrace(io.ErrClosedPipe)
+		return stacktrace.EnsureTrace(io.ErrClosedPipe)
 	}
 	return nil
 }

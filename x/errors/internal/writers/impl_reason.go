@@ -6,7 +6,7 @@ type ReasonWriter interface {
 	readers.WithReason
 
 	// WithReason 设置错误的原因，返回this
-	WithReason(reason error) ErrorEditable
+	WithReason(reason error) ThisType
 }
 
 var _ ReasonWriter = (*ErrorImpl)(nil)
@@ -17,7 +17,7 @@ func (r *ErrorImpl) Reason() error {
 }
 
 // WithReason implements [ReasonWriter].
-func (r *ErrorImpl) WithReason(reason error) ErrorEditable {
+func (r *ErrorImpl) WithReason(reason error) ThisType {
 	r.CauseReason = reason
 	r.Details()["reason"] = reason
 	return r

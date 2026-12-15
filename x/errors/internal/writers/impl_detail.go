@@ -12,13 +12,13 @@ type DetailsWriter interface {
 
 	// WithDetails 添加动态数据，兼容一般接口
 	//   x.WithDetails("key1", "value1", "key2", "value2")
-	WithDetails(detail_pairs ...any) ErrorEditable
+	WithDetails(detail_pairs ...any) ThisType
 	// SetDetails 添加动态数据
-	SetDetails(details map[string]any) ErrorEditable
+	SetDetails(details map[string]any) ThisType
 	// SetDetail 设置单个动态数据
-	SetDetail(key string, value any) ErrorEditable
+	SetDetail(key string, value any) ThisType
 	// DelDetail 删除单个动态数据
-	DeleteDetail(key string) ErrorEditable
+	DeleteDetail(key string) ThisType
 }
 
 var _ DetailsWriter = (*ErrorImpl)(nil)
@@ -33,19 +33,19 @@ func (d *ErrorImpl) Details() map[string]any {
 }
 
 // SetDetail implements [DetailsWriter].
-func (d *ErrorImpl) SetDetail(key string, value any) ErrorEditable {
+func (d *ErrorImpl) SetDetail(key string, value any) ThisType {
 	d.Details()[key] = value
 	return d
 }
 
 // SetDetails implements [DetailsWriter].
-func (d *ErrorImpl) SetDetails(details map[string]any) ErrorEditable {
+func (d *ErrorImpl) SetDetails(details map[string]any) ThisType {
 	maps.Copy(d.Details(), details)
 	return d
 }
 
 // WithDetails implements [DetailsWriter].
-func (d *ErrorImpl) WithDetails(detail_pairs ...any) ErrorEditable {
+func (d *ErrorImpl) WithDetails(detail_pairs ...any) ThisType {
 	if len(detail_pairs)%2 != 0 {
 		panic("WithDetails: 参数数量必须为偶数")
 	}
@@ -61,12 +61,12 @@ func (d *ErrorImpl) WithDetails(detail_pairs ...any) ErrorEditable {
 }
 
 // DeleteDetail implements [DetailsWriter].
-func (d *ErrorImpl) DeleteDetail(key string) ErrorEditable {
+func (d *ErrorImpl) DeleteDetail(key string) ThisType {
 	delete(d.Details(), key)
 	return d
 }
 
-// SetCode implements [LimitedUsageError].
+// SetCode implements [ThisType].
 func (d *ErrorImpl) SetCode(code int) int {
 	if d.CodeStore.ok && d.CodeStore.Code == code {
 		return code

@@ -25,11 +25,11 @@ func TestCreateConvertAndExtend(t *testing.T) {
 	assert.Equal(t, "参数=7", anonymous.Error())
 
 	// 扩展错误应保留原因，并在nil输入时返回nil。
-	extended := ExtendTrace(raw, "操作失败 %d", 3)
+	extended := Extend(raw, "操作失败 %d", 3)
 	require.NotNil(t, extended)
 	assert.Equal(t, "操作失败 3: 原始错误", extended.Error())
 	assert.ErrorIs(t, extended, raw)
-	assert.Nil(t, ExtendTrace(nil, "无错误"))
+	assert.Nil(t, Extend(nil, "无错误"))
 }
 
 func TestTemplatesAndJoin(t *testing.T) {
@@ -40,7 +40,7 @@ func TestTemplatesAndJoin(t *testing.T) {
 	instance := template.New("配置")
 	assert.Equal(t, "读取 配置 失败", instance.Error())
 	assert.ErrorIs(t, instance, template)
-	assert.Equal(t, template.Error(), NewT(template.Error()).Error())
+	assert.Equal(t, template.Error(), NewTemplate(template.Error()).Error())
 
 	// Join与Concat应分别支持多错误合并和附加格式化消息。
 	first := stderrors.New("第一个错误")
@@ -51,7 +51,7 @@ func TestTemplatesAndJoin(t *testing.T) {
 	assert.ErrorIs(t, joined, second)
 	assert.Nil(t, Join(nil, nil))
 
-	joinedWithMessage := JoinExt("批处理失败", first, second)
+	joinedWithMessage := JoinExtend("批处理失败", first, second)
 	assert.Contains(t, joinedWithMessage.Error(), "批处理失败")
 	concatenated := Concat([]error{first, second}, "任务 %s 失败", "导入")
 	assert.Contains(t, concatenated.Error(), "任务 导入 失败")

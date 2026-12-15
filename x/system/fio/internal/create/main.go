@@ -12,9 +12,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/gongt/go/internal/errors"
 	"github.com/gongt/go/internal/myenv"
 	"github.com/gongt/go/tools/codegen"
+	"github.com/gongt/go/x/errors"
 	"github.com/gongt/go/x/lifecycle/app/quit"
 	"github.com/gongt/go/x/sourcecode"
 	"github.com/gongt/go/x/system/fpath"

@@ -3,7 +3,7 @@ package fio
 import (
 	"syscall"
 
-	"github.com/gongt/go/internal/errors"
+	"github.com/gongt/go/x/errors"
 	"golang.org/x/sys/unix"
 )
 

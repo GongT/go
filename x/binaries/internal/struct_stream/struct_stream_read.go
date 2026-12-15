@@ -4,7 +4,8 @@ import (
 	"encoding/binary"
 	"io"
 
-	"github.com/gongt/go/internal/errors"
+	"github.com/gongt/go/internal/std/stacktrace"
+	"github.com/gongt/go/x/errors"
 )
 
 // PeekSize 返回下一个结构化数据块的大小，没有数据返回0
@@ -20,14 +21,14 @@ func (sb *structuredBuffer) PeekSize() (int, error) {
 	buff, err := sb.buffer.Peek(4)
 	if err != nil {
 		sb.errored = true
-		return -1, errors.EnsureTrace(err)
+		return -1, stacktrace.EnsureTrace(err)
 	}
 
 	size := int(binary.LittleEndian.Uint32(buff))
 
 	if size <= 0 {
 		sb.errored = true
-		return -1, errors.EnsureTrace(errors.ErrDataCorrupted)
+		return -1, stacktrace.EnsureTrace(errors.ErrDataCorrupted)
 	}
 
 	if sb.buffer.Len() < 4+size { // 虽然长度收到，但数据尚未完整
@@ -47,7 +48,7 @@ func (sb *structuredBuffer) Read(out []byte) (int, error) {
 		return 0, nil
 	}
 	if len(out) < size {
-		return 0, errors.EnsureTrace(errors.ErrEntityTooLarge)
+		return 0, stacktrace.EnsureTrace(errors.ErrEntityTooLarge)
 	}
 
 	sb.buffer.Next(4) // 丢弃长度
@@ -55,7 +56,7 @@ func (sb *structuredBuffer) Read(out []byte) (int, error) {
 
 	if err != nil {
 		sb.errored = true
-		return n, errors.EnsureTrace(err)
+		return n, stacktrace.EnsureTrace(err)
 	}
 	return n, nil
 }
@@ -75,7 +76,7 @@ func (sb *structuredBuffer) ReadString() (string, error) {
 		return "", err
 	}
 	if n != size {
-		return "", errors.EnsureTrace(errors.ErrDataCorrupted)
+		return "", stacktrace.EnsureTrace(errors.ErrDataCorrupted)
 	}
 	return string(buf), nil
 }

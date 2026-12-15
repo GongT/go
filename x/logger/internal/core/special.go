@@ -3,7 +3,7 @@ package core
 import (
 	"sync"
 
-	"github.com/gongt/go/x/system/terminal"
+	"github.com/gongt/go/internal/myenv"
 )
 
 // ClearScreen 表示清屏操作的特殊记录，只影响终端。
@@ -35,7 +35,7 @@ type alternateBufferOn struct{}
 
 func (s alternateBufferOn) JsonFile() string { return "" }
 func (s alternateBufferOn) Console() string {
-	if terminal.ENABLE_ESCAPE {
+	if myenv.ENABLE_ESCAPE {
 		return "\x1B[?1049h"
 	} else {
 		return ""
@@ -46,7 +46,7 @@ type alternateBufferOff struct{}
 
 func (s alternateBufferOff) JsonFile() string { return "" }
 func (s alternateBufferOff) Console() string {
-	if terminal.ENABLE_ESCAPE {
+	if myenv.ENABLE_ESCAPE {
 		return "\x1B[?1049l"
 	}
 	return ""

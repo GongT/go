@@ -40,6 +40,6 @@ func Panic(data any) {
 	if strace := helpers.FindStackTrace(err).StackTrace(); len(strace) > 0 {
 		panic(&panicBox{err})
 	} else {
-		panic(stacktrace.EnsureTrace(err, 1))
+		panic(stacktrace.EnsureTraceSkip(err, 1))
 	}
 }

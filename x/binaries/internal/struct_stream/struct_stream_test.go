@@ -4,8 +4,8 @@ import (
 	"encoding/binary"
 	"testing"
 
-	"github.com/gongt/go/internal/errors"
 	"github.com/gongt/go/internal/myenv/mytest"
+	"github.com/gongt/go/x/errors"
 	"github.com/stretchr/testify/require"
 )
 

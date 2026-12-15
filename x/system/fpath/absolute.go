@@ -11,7 +11,7 @@ func (p *Path) MaybeConvertAbsolute() error {
 	if !p.IsAbs() {
 		workingDirectory, err := os.Getwd()
 		if err != nil {
-			return PathErr.Wrap(err)
+			return PathErr.Extend(err)
 		}
 		p.value = workingDirectory + "/" + p.value
 	}

@@ -4,6 +4,7 @@ import (
 	"io"
 
 	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/ifaces"
 )
 
 type closables struct {
@@ -48,7 +49,7 @@ func (c *closables) Destroy(r io.Closer) error {
 }
 
 func close(r io.Closer) error {
-	if v, ok := r.(Closable); ok {
+	if v, ok := r.(ifaces.Closable); ok {
 		if v.IsClosed() {
 			return nil
 		}

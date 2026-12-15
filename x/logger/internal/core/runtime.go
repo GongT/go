@@ -16,8 +16,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/gongt/go/internal/errors"
 	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/x/errors"
 	consolehandler "github.com/gongt/go/x/logger/internal/console"
 	filehandler "github.com/gongt/go/x/logger/internal/file"
 	"github.com/gongt/go/x/logger/internal/shared"

@@ -2,6 +2,7 @@ package errfmt
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/goforj/godump"
 	"github.com/gongt/go/internal/std/stacktrace"
@@ -10,17 +11,24 @@ import (
 	"github.com/gongt/go/x/errors"
 	"github.com/gongt/go/x/errors/internal/helpers"
 	"github.com/gongt/go/x/errors/internal/readers"
+	"github.com/gongt/go/x/ifaces"
 )
 
-func FormatError(e any, color bool) {
-	sb := sbuild.NewColor(nil, color)
+func FormatErrorString(e any, color bool) string {
+	sb := strings.Builder{}
+	sbuild.NewColor(&sb, color)
+	return sb.String()
+}
+
+func FormatErrorTo(sb ifaces.ModernWriter, e any, color bool) {
+	sbc := sbuild.NewColor(sb, color)
 	switch err := e.(type) {
 	case *panicBox:
-		formatError(sb, err.Unwrap())
+		formatError(sbc, err.Unwrap())
 	case error:
-		formatError(sb, err)
+		formatError(sbc, err)
 	default:
-		formatError(sb, fmt.Errorf("FormatError输入了非error的类型: %v", err))
+		formatError(sbc, fmt.Errorf("FormatError输入了非error的类型: %v", err))
 	}
 }
 

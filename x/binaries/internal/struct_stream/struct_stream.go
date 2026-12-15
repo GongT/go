@@ -4,7 +4,8 @@ import (
 	"bytes"
 	"io"
 
-	"github.com/gongt/go/internal/errors"
+	"github.com/gongt/go/internal/std/stacktrace"
+	"github.com/gongt/go/x/errors"
 	"github.com/gongt/go/x/ifaces"
 )
 
@@ -46,7 +47,7 @@ func (sb *structuredBuffer) IsClosed() bool {
 
 func (sb *structuredBuffer) check() error {
 	if sb.errored {
-		return errors.EnsureTrace(errors.ErrBrokenPipe)
+		return stacktrace.EnsureTrace(errors.ErrBrokenPipe)
 	}
 	return nil
 }

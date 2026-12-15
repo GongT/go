@@ -7,7 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gongt/go/internal/errors"
+	"github.com/gongt/go/internal/std/stacktrace"
+	"github.com/gongt/go/x/errors"
 	"github.com/gongt/go/x/system/fpath"
 	"github.com/gongt/go/x/system/fsys"
 )
@@ -169,7 +170,7 @@ func (s *StoreMetadata[T]) Access(key string, input T) (*fpath.IPath, error) {
 
 		newEx, err := s.syncFunc(entry.PathOf(), input, entry.entry.Extra) // 调用同步函数更新缓存
 		if err != nil {
-			return nil, errors.EnsureTrace(err)
+			return nil, stacktrace.EnsureTrace(err)
 		}
 		entry.entry.Extra = newEx
 		entry.entry.Update = time.Now().Unix()

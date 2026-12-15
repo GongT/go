@@ -3,7 +3,7 @@ package downloadtools
 import (
 	"io"
 
-	"github.com/gongt/go/internal/errors"
+	"github.com/gongt/go/x/errors"
 )
 
 var _ Target = (*StreamTarget)(nil)

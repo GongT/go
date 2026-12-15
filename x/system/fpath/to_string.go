@@ -136,7 +136,7 @@ func toStringAbsCwd2[T1 pathOrFileLike, T2 pathOrFileLike](a T1, b T2) (*Path, *
 
 	cwd, err := os.Getwd()
 	if err != nil {
-		panic(PathErr.Wrap(err))
+		panic(PathErr.Extend(err))
 	}
 
 	if aAbs && !bAbs {

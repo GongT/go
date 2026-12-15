@@ -7,6 +7,7 @@ import (
 
 	"github.com/gongt/go/x/binaries/internal/endian"
 	"github.com/gongt/go/x/ifaces"
+	"github.com/gongt/go/x/ifaces/ifaces_stream"
 )
 
 type Packer interface {
@@ -113,7 +114,7 @@ func NewPackEndian[T io.Writer](buff T, byteOrder endian.ByteOrder) Packer {
 		}
 	default:
 		return &packer_writer_impl{
-			buff:   ifaces.ModernizeWriter(buff),
+			buff:   ifaces_stream.ModernizeWriter(buff),
 			endian: byteOrder,
 		}
 	}

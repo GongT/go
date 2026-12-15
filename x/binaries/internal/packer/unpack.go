@@ -8,8 +8,9 @@ import (
 	"io"
 	"math"
 
-	"github.com/gongt/go/internal/errors"
+	"github.com/gongt/go/internal/std/stacktrace"
 	"github.com/gongt/go/x/binaries/internal/endian"
+	"github.com/gongt/go/x/errors"
 )
 
 type Unpacker = *unpacker
@@ -54,7 +55,7 @@ func (p *unpacker) Grow(n int) {
 func reader[T any](peek bool, p *unpacker, size int, readFunc func([]byte, endian.ByteOrder) (T, error)) (T, error) {
 	if p.buff.Len() < size {
 		var zero T
-		return zero, errors.EnsureTrace(io.EOF)
+		return zero, stacktrace.EnsureTrace(io.EOF)
 	}
 	var data []byte
 	if peek {

@@ -4,7 +4,8 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/gongt/go/internal/errors"
+	"github.com/gongt/go/internal/std/stacktrace"
+	"github.com/gongt/go/x/errors"
 )
 
 func (p *packer_writer_impl) Format(f fmt.State, verb rune) {
@@ -17,7 +18,7 @@ func (p *packer_writer_impl) Format(f fmt.State, verb rune) {
 
 func (p *packer_writer_impl) Close() error {
 	if p.closed {
-		return errors.EnsureTrace(errors.ErrDuplicateCall)
+		return stacktrace.EnsureTrace(errors.ErrDuplicateCall)
 	}
 	p.closed = true
 	if closer, ok := p.buff.(io.Closer); ok {

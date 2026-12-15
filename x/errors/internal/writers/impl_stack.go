@@ -8,7 +8,7 @@ type StackTraceEditor interface {
 	stacktrace.StackTrace
 
 	// ReplaceStackTrace 替换栈信息，返回this
-	ReplaceStackTrace(stack stacktrace.StackTraceArray) ErrorEditable
+	ReplaceStackTrace(stack stacktrace.StackTraceArray) ThisType
 }
 
 var _ StackTraceEditor = (*ErrorImpl)(nil)
@@ -19,7 +19,7 @@ func (s *ErrorImpl) StackTrace() stacktrace.StackTraceArray {
 }
 
 // ReplaceStackTrace implements [StackTraceEditor].
-func (s *ErrorImpl) ReplaceStackTrace(stack stacktrace.StackTraceArray) ErrorEditable {
+func (s *ErrorImpl) ReplaceStackTrace(stack stacktrace.StackTraceArray) ThisType {
 	s.StackArray = stack
 	return s
 }

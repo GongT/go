@@ -6,9 +6,9 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/gongt/go/internal/errors"
+	"github.com/gongt/go/internal/myenv"
 	"github.com/gongt/go/internal/string/colors"
-	"github.com/gongt/go/x/system/terminal"
+	"github.com/gongt/go/x/errors"
 )
 
 // SpecialMessage 提供控制台原始内容和可选的特殊 JSON 文件内容。
@@ -34,7 +34,7 @@ func runtimeNow() time.Time {
 }
 
 func terminalColorEnabled() bool {
-	return !terminal.NO_COLOR
+	return !myenv.NO_COLOR
 }
 
 func attrsToArgs(attrs []slog.Attr) []any {

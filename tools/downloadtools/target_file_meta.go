@@ -4,7 +4,8 @@ import (
 	"encoding/json/v2"
 	"os"
 
-	"github.com/gongt/go/internal/errors"
+	"github.com/gongt/go/internal/std/stacktrace"
+	"github.com/gongt/go/x/errors"
 	"github.com/gongt/go/x/system/fpath"
 	"github.com/gongt/go/x/system/fsys"
 )
@@ -55,7 +56,7 @@ func (f *fileMetaHolder) Save() error {
 
 	data, err := json.Marshal(&f.Metadata)
 	if err != nil {
-		return errors.EnsureTrace(err)
+		return stacktrace.EnsureTrace(err)
 	}
 
 	err = os.WriteFile(f.metafile, data, 0644)

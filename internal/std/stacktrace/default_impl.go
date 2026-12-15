@@ -24,9 +24,13 @@ type errorStackTrace interface {
 	StackTrace
 }
 
+func EnsureTrace(err error) errorStackTrace {
+	return EnsureTraceSkip(err, 1)
+}
+
 // EnsureTraceSkip 如果err没有栈信息，则为其添加
 //   - add: 跳过的栈帧数量，默认在调用 EnsureTrace 的位置
-func EnsureTrace(err error, add int) errorStackTrace {
+func EnsureTraceSkip(err error, add int) errorStackTrace {
 	if err == nil {
 		return nil
 	}

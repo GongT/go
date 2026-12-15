@@ -22,6 +22,12 @@ func ExtendSkip(add int, input error, additionalMessage string) Error {
 		return nil
 	}
 
+	if additionalMessage == "" {
+		if r, ok := input.(Error); ok {
+			return r
+		}
+	}
+
 	r := &wrappedError{
 		TypeName: "WrappedError",
 		ErrorSlot: &wrappedMessage{

@@ -5,10 +5,10 @@ package streaming
 import (
 	"io"
 
-	"github.com/gongt/go/internal/errors"
 	"github.com/gongt/go/internal/myenv"
 	"github.com/gongt/go/internal/string/shared"
 	"github.com/gongt/go/internal/string/strtools"
+	"github.com/gongt/go/x/errors"
 )
 
 var _ io.ReadWriteCloser = (*streamBuffer)(nil)

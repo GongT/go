@@ -5,7 +5,8 @@ import (
 	"io"
 	"unsafe"
 
-	"github.com/gongt/go/internal/errors"
+	"github.com/gongt/go/internal/std/stacktrace"
+	"github.com/gongt/go/x/errors"
 )
 
 func (p *packer_buffer_impl) Format(f fmt.State, verb rune) {
@@ -25,7 +26,7 @@ func (p *packer_buffer_impl) g(n int) []byte {
 
 func (p *packer_buffer_impl) Close() error {
 	if p.closed {
-		return errors.EnsureTrace(errors.ErrDuplicateCall)
+		return stacktrace.EnsureTrace(errors.ErrDuplicateCall)
 	}
 	p.closed = true
 	if closer, ok := p.buff.(io.Closer); ok {
