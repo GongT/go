@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/gongt/go/x/system/fpath"
 	"github.com/gongt/go/x/system/fsys"
 	"github.com/stretchr/testify/assert"
@@ -13,7 +13,7 @@ import (
 )
 
 func TestFileWrappers(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	// 使用不同路径类型读写文件，成功时不应产生错误。
 	dir := fpath.INew(t.TempDir())
@@ -49,7 +49,7 @@ func TestFileWrappers(t *testing.T) {
 }
 
 func TestMkdirTemp(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	// 临时目录参数可使用路径对象，模式仍为普通字符串。
 	dir, err := MkdirTemp(fpath.INew(t.TempDir()), "fio-test-")
@@ -58,7 +58,7 @@ func TestMkdirTemp(t *testing.T) {
 }
 
 func TestReadlinkPath(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	// 返回的路径保留符号链接目标的原始字符串。
 	link := fpath.INew(t.TempDir()).Join("link")

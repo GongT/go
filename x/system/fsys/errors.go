@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/internal/errors"
 	"github.com/gongt/go/x/system/fpath"
 )
 

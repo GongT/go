@@ -5,13 +5,13 @@ import (
 
 	"github.com/gongt/go/assets/serialize/pkg1"
 	"github.com/gongt/go/assets/serialize/pkg2"
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/gongt/go/pkg/serialize"
 	"github.com/stretchr/testify/require"
 )
 
 func TestSomeTypeRoundTrip(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	src := &SomeType{
 		Field1: pkg1.PublicType1{Field2: "hello"},
@@ -39,7 +39,7 @@ func TestSomeTypeRoundTrip(t *testing.T) {
 }
 
 // func TestPublicType2ChanFuncID(t *testing.T) {
-// 	myenv.RedirectDebugTesting(t)
+// 	defer mytest.StartTesting(t)()
 //
 // 	src := &pkg2.PublicType2{}
 //

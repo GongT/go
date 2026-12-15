@@ -7,7 +7,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/gongt/go/x/system/fpath"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -21,7 +21,7 @@ func testHash(t *testing.T, g *gitCommander) string {
 }
 
 func TestHashRepositoryState(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	// 干净仓库的哈希只包含实际 origin 和当前提交，并且与检出目录无关。
 	source, _, _, _ := testRepo(t)
@@ -103,7 +103,7 @@ func TestHashRepositoryState(t *testing.T) {
 }
 
 func TestHashSubmodules(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	t.Setenv("GIT_ALLOW_PROTOCOL", "file")
 
 	// 子模块初始化状态不改变干净仓库的哈希。
@@ -143,7 +143,7 @@ func TestHashSubmodules(t *testing.T) {
 }
 
 func TestHashErrors(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	// 缺少工作区、origin 或提交时返回错误。
 	g := NewGit(GitInfo{}, nil)

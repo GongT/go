@@ -4,23 +4,23 @@ import (
 	"testing"
 
 	"github.com/gongt/go/internal/myenv"
-	"github.com/gongt/go/x/errors/errfmt"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestGoModFile(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	me, _ := myenv.CurrentFileLine()
 
 	mod, err := FindGoMod(me)
-	errfmt.NoError(t, err)
+	mytest.NoError(t, err)
 
 	modName, err := mod.GetModuleName()
-	errfmt.NoError(t, err)
+	mytest.NoError(t, err)
 	assert.Equal(t, "github.com/gongt/go", modName)
 
 	meLoc, err := mod.CalculateImportPath(me)
-	errfmt.NoError(t, err)
+	mytest.NoError(t, err)
 	assert.Equal(t, "github.com/gongt/go/x/sourcecode/internal/go_mod", meLoc)
 }

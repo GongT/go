@@ -4,12 +4,12 @@ import (
 	"os"
 	"testing"
 
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestPath(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	t.Run("相对路径", func(t *testing.T) {
 		p := New("a/.b/c")

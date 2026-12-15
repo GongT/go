@@ -11,7 +11,7 @@ import (
 	"log/slog"
 
 	"github.com/gongt/go/x/logger"
-	"github.com/gongt/go/x/types/string/colors"
+	"github.com/gongt/go/internal/string/colors"
 )
 
 func main() {
@@ -151,12 +151,12 @@ func clearScreen(requestLog *logger.Logger) error {
 
 - `github.com/gongt/go/x/types[/*]`
 - `github.com/gongt/go/x/system/terminal`
-- `github.com/gongt/go/x/errors[/*]`
+- `github.com/gongt/go/internal/errors[/*]`
 - `github.com/gongt/go/x/system/fpath`
 - `github.com/gongt/go/x/system/fsys`
 - `github.com/gongt/go/internal/myenv`
 
-测试使用 `internal/myenv.RedirectDebugTesting`。
+测试使用 `defer mytest.StartTesting(t)()`。
 
 ## 示例
 

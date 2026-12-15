@@ -44,9 +44,9 @@ assert_import() {
 # pkg需要删掉
 rg_assert 'x中引用了tools或cmd' --pcre2 "--ignore-file=scripts/lint-ignore" '^(?!//).+github.com/gongt/go/(?!x|internal|pkg)' "x" 
 
-# errors的循环引用很难解决，大部分包都会需要返回错误，但错误需要很多支持，所以暂时不检查x/errors的引用
-# assert_import "x/errors" "x/errors"
+# errors的循环引用很难解决，大部分包都会需要返回错误，但错误需要很多支持，所以暂时不检查internal/errors的引用
+# assert_import "internal/errors" "internal/errors"
 
 assert_import "internal" ""
-assert_import "x/ifaces" "internal/|x/errors"
-assert_import "x/types" "internal/|x/errors|x/ifaces"
+assert_import "x/ifaces" "internal/|internal/errors"
+assert_import "x/types" "internal/|internal/errors|x/ifaces"

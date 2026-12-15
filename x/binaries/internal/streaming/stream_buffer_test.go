@@ -4,12 +4,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/stretchr/testify/require"
 )
 
 func TestStreamBufferReadAfterWrite(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	sb := NewStreamBuffer()
 
@@ -50,7 +50,7 @@ func TestStreamBufferReadAfterWrite(t *testing.T) {
 }
 
 func TestStreamBuffer_WaterMark(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	sb := NewStreamBuffer()
 	sb.WaterMark = 10
@@ -70,7 +70,7 @@ func TestStreamBuffer_WaterMark(t *testing.T) {
 }
 
 func TestStreamBuffer_ReadLarger(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	sb := NewStreamBuffer()
 	go sb.Write([]byte("hello"))

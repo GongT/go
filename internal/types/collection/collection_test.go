@@ -3,12 +3,12 @@ package collection
 import (
 	"testing"
 
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestCollection(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	col := Collection[uint64]{}
 

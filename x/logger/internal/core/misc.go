@@ -6,9 +6,9 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/internal/errors"
+	"github.com/gongt/go/internal/string/colors"
 	"github.com/gongt/go/x/system/terminal"
-	"github.com/gongt/go/x/types/string/colors"
 )
 
 // SpecialMessage 提供控制台原始内容和可选的特殊 JSON 文件内容。

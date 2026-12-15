@@ -4,13 +4,13 @@ import (
 	"io"
 	"testing"
 
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/gongt/go/x/binaries/internal/endian"
 	"github.com/stretchr/testify/require"
 )
 
 func TestUnpackMatchesNativeEndianBytes(t *testing.T) {
-	myenv.T(t)
+	defer mytest.StartTesting(t)()
 
 	data := []byte{
 		0x08, 0x07, 0x06, 0x05, 0x04, 0x03, 0x02, 0x01,

@@ -5,8 +5,8 @@ import (
 	"io"
 	"math"
 
-	"github.com/gongt/go/x/errors"
-	"github.com/gongt/go/x/types/string/strtools"
+	"github.com/gongt/go/internal/errors"
+	"github.com/gongt/go/internal/string/strtools"
 )
 
 // Write 将数据写入结构化缓冲区，前面会写入数据长度

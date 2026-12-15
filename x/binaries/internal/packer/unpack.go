@@ -8,8 +8,8 @@ import (
 	"io"
 	"math"
 
+	"github.com/gongt/go/internal/errors"
 	"github.com/gongt/go/x/binaries/internal/endian"
-	"github.com/gongt/go/x/errors"
 )
 
 type Unpacker = *unpacker

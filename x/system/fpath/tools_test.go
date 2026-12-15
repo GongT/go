@@ -3,12 +3,12 @@ package fpath
 import (
 	"testing"
 
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/stretchr/testify/assert"
 )
 
 func Test_IsLocal(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	assert.True(t, IsLocal("/a/b/c/d", "/a/b"))
 	assert.True(t, IsLocal("c/d", "/a/b"))
@@ -17,7 +17,7 @@ func Test_IsLocal(t *testing.T) {
 }
 
 func Test_ToRelative(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	assert.Equal(t, "./c/d", MustRelative("/a/b/c/d", "/a/b"))
 	assert.Equal(t, "../..", MustRelative("/a/b", "/a/b/c/d"))

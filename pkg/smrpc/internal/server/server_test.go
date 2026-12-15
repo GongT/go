@@ -5,11 +5,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 )
 
 func Test_Server_Start(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	s := New("test-server")
 	err := s.Start()

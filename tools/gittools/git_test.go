@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/gongt/go/x/system/fpath"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -56,7 +56,7 @@ func testURL(dir string) string {
 }
 
 func TestDownloadVersions(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	source, first, second, feature := testRepo(t)
 	dest := fpath.INew(t.TempDir()).Join("nested").Join("repo")
@@ -98,7 +98,7 @@ func TestDownloadVersions(t *testing.T) {
 }
 
 func TestDownloadReplacesConflictsAndCleans(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	source, _, _, _ := testRepo(t)
 	other, _, _, _ := testRepo(t)
@@ -150,7 +150,7 @@ func TestDownloadReplacesConflictsAndCleans(t *testing.T) {
 }
 
 func TestDownloadErrorsAndReferences(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	source, _, _, _ := testRepo(t)
 	dest := fpath.INew(t.TempDir()).Join("repo")
@@ -175,7 +175,7 @@ func TestDownloadErrorsAndReferences(t *testing.T) {
 }
 
 func TestDownloadRemoteChanges(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	source, _, second, feature := testRepo(t)
 	// 浅克隆仍可获取不在当前浅历史中的指定提交。
@@ -212,7 +212,7 @@ func TestDownloadRemoteChanges(t *testing.T) {
 }
 
 func TestDownloadInvalidRepository(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	source, _, _, _ := testRepo(t)
 	dest := fpath.INew(t.TempDir()).Join("repo")
@@ -239,7 +239,7 @@ func TestDownloadInvalidRepository(t *testing.T) {
 }
 
 func TestDownloadSubmodules(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	t.Setenv("GIT_ALLOW_PROTOCOL", "file")
 
 	sub, _, _, _ := testRepo(t)

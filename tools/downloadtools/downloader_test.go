@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/gongt/go/x/system/fpath"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -30,7 +30,7 @@ func testDownload(t *testing.T, path, endpoint string) (*downloader, []Notify) {
 }
 
 func TestFileDownloadAndCache(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	// 首次下载保存文件和元数据，并保证最终通知可被读取。
 	path := fpath.INew(t.TempDir()).Join("download.bin")
@@ -61,7 +61,7 @@ func TestFileDownloadAndCache(t *testing.T) {
 }
 
 func TestResumeAndRestart(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	for _, endpoint := range []string{"/file", "/restart", "/no-validation"} {
 		t.Run(endpoint, func(t *testing.T) {
@@ -92,7 +92,7 @@ func TestResumeAndRestart(t *testing.T) {
 }
 
 func TestRedirect(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	// GET 和条件 HEAD 均遵循重定向，并保留必要的请求头。
 	path := fpath.INew(t.TempDir()).Join("redirect.bin")
@@ -109,7 +109,7 @@ func TestRedirect(t *testing.T) {
 }
 
 func TestDownloadFailurePreservesPartial(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	// 意外中断时返回错误并保留部分文件及服务器元数据。
 	path := fpath.INew(t.TempDir()).Join("partial.bin")
@@ -136,7 +136,7 @@ func TestDownloadFailurePreservesPartial(t *testing.T) {
 }
 
 func TestInvalidRangeAndHTTPError(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	// 续传响应范围无效时拒绝写入，也不删除已有部分文件。
 	for _, endpoint := range []string{"/bad-range", "/bad-get-range"} {
@@ -166,7 +166,7 @@ func TestInvalidRangeAndHTTPError(t *testing.T) {
 }
 
 func TestProgressAndClear(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	// 服务端暂停响应时仍能收到进度，下载未结束时禁止清理。
 	path := fpath.INew(t.TempDir()).Join("slow.bin")
@@ -199,7 +199,7 @@ func TestProgressAndClear(t *testing.T) {
 }
 
 func TestStaleFile(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	// 缓存验证失败后，旧结果和旧的部分文件均被替换。
 	path := fpath.INew(t.TempDir()).Join("old.bin")
@@ -227,7 +227,7 @@ type testStream struct{ *bytes.Buffer }
 func (s testStream) Close() error { return nil }
 
 func TestStreamAndCancellation(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	// 流目标在重置时重新创建，并将实际元数据返回给调用方。
 	var output bytes.Buffer

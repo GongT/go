@@ -5,9 +5,9 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/gongt/go/internal/errors"
 	"github.com/gongt/go/internal/myenv"
 	"github.com/gongt/go/tools/codegen/internal"
-	"github.com/gongt/go/x/errors"
 	"github.com/gongt/go/x/ifaces"
 	"github.com/gongt/go/x/logger"
 	"github.com/gongt/go/x/sourcecode"

@@ -12,7 +12,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/gongt/go/x/system/fpath"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -39,7 +39,7 @@ func readCompressedRecords(t *testing.T, path string) []map[string]any {
 }
 
 func TestGzipMainAndChildFiles(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	t.Setenv("LOGGER_RUN_DIR", "")
 	require.NoError(t, ApplyTags("*"))
 	cfg := defaultConfig()
@@ -85,7 +85,7 @@ func TestGzipMainAndChildFiles(t *testing.T) {
 }
 
 func TestGzipConcurrentAppends(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	t.Setenv("LOGGER_RUN_DIR", "")
 	cfg := defaultConfig()
 	cfg.store = fpath.New(t.TempDir()).Join("shared.jsonl.gz").Raw()
@@ -129,7 +129,7 @@ func TestGzipConcurrentAppends(t *testing.T) {
 }
 
 func TestGzipWriteFailure(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	t.Setenv("LOGGER_RUN_DIR", "")
 	cfg := defaultConfig()
 	cfg.store = fpath.New(t.TempDir()).Join("main.jsonl.gz").Raw()

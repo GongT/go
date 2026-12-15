@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/internal/errors"
 )
 
 func (p *packer_writer_impl) Format(f fmt.State, verb rune) {

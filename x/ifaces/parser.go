@@ -24,15 +24,3 @@ type MapParser[T any] interface {
 type MapParserE[T any] interface {
 	FromMap(map[string]T) error
 }
-
-func GetStringParser(iface any) func(string) error {
-	if val, ok := iface.(StringParser); ok {
-		return func(s string) error {
-			val.FromString(s)
-			return nil
-		}
-	} else if val, ok := iface.(StringParserE); ok {
-		return val.FromString
-	}
-	return nil
-}

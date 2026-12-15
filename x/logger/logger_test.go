@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/gongt/go/x/system/fpath"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -25,7 +25,7 @@ func (publicSpecial) Console() string  { return "原样内容" }
 func (publicSpecial) JsonFile() string { return `{"event":"clear"}` }
 
 func TestPublicLoggerAPI(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	t.Setenv("LOGGER_RUN_DIR", "")
 	store := fpath.New(t.TempDir()).Join("main.jsonl").Raw()
 	require.NoError(t, Init(Store(store), Tag("public"), Console(LevelTrace), File(LevelTrace)))
@@ -122,7 +122,7 @@ func TestPublicLoggerAPI(t *testing.T) {
 }
 
 func TestLazyInitializationFailure(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	if os.Getenv("LOGGER_PUBLIC_FAILURE_TEST") != "1" {
 		cmd := exec.Command(os.Args[0], "-test.run=^TestLazyInitializationFailure$")
 		cmd.Env = append(os.Environ(), "LOGGER_PUBLIC_FAILURE_TEST=1")

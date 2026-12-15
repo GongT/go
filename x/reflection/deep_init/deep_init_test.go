@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/goforj/godump"
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/gongt/go/x/ifaces"
 	"github.com/stretchr/testify/require"
 )
@@ -30,7 +30,7 @@ type fill_main struct {
 }
 
 func TestFill(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	var test fill_main
 	godump.Fdump(t.Output(), test)

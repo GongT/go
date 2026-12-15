@@ -4,13 +4,13 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/gongt/go/x/binaries/internal/endian"
 	"github.com/stretchr/testify/require"
 )
 
 func TestPackMatchesNativeEndianBytes(t *testing.T) {
-	myenv.T(t)
+	defer mytest.StartTesting(t)()
 
 	stream := bytes.Buffer{}
 	packer := NewPack(&stream, endian.LittleEndian)

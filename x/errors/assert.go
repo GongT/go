@@ -4,8 +4,6 @@ import (
 	"github.com/gongt/go/internal/assertion"
 )
 
-var ErrAssertionFailed = NewAnonymous("断言失败")
-
 func init() {
 	assertion.ReplaceEngine(&myAssertEngine{})
 }
@@ -14,12 +12,12 @@ type myAssertEngine struct{}
 
 // AssertFailed implements [assertion.engineType].
 func (m *myAssertEngine) AssertFailed(message string) error {
-	return NewInstance(ErrAssertionFailed, message)
+	return ErrAssertionFailed.New(message)
 }
 
 // EqualsFailed implements [assertion.engineType].
 func (m *myAssertEngine) EqualsFailed(expected any, actual any, message string) error {
-	return NewInstance(ErrAssertionFailed, message).WithDetails(
+	return ErrAssertionFailed.New(message).WithDetails(
 		"kind", "equality",
 		"expected", expected,
 		"actual", actual,
@@ -28,7 +26,7 @@ func (m *myAssertEngine) EqualsFailed(expected any, actual any, message string) 
 
 // UnequalsFailed implements [assertion.engineType].
 func (m *myAssertEngine) UnequalsFailed(expected any, actual any, message string) error {
-	return NewInstance(ErrAssertionFailed, message).WithDetails(
+	return ErrAssertionFailed.New(message).WithDetails(
 		"kind", "inequality",
 		"expected", expected,
 		"actual", actual,
@@ -37,12 +35,12 @@ func (m *myAssertEngine) UnequalsFailed(expected any, actual any, message string
 
 // Error implements [assertion.engineType].
 func (m *myAssertEngine) Error(err error, message string) error {
-	return ExtendWith(err, ErrAssertionFailed, message).WithDetails("kind", "error")
+	return ErrAssertionFailed.Extend(err, ErrAssertionFailed, message).WithDetails("kind", "error")
 }
 
 // NilFailed implements [assertion.engineType].
 func (m *myAssertEngine) NilFailed(value any, message string) error {
-	return NewInstance(ErrAssertionFailed, message).WithDetails(
+	return ErrAssertionFailed.New(message).WithDetails(
 		"kind", "nil",
 		"pointer", value,
 	)
@@ -50,7 +48,7 @@ func (m *myAssertEngine) NilFailed(value any, message string) error {
 
 // NotNilFailed implements [assertion.engineType].
 func (m *myAssertEngine) NotNilFailed(value any, message string) error {
-	return NewInstance(ErrAssertionFailed, message).WithDetails(
+	return ErrAssertionFailed.New(message).WithDetails(
 		"kind", "not_nil",
 		"pointer", value,
 	)

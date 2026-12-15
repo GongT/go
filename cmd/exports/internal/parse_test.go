@@ -5,33 +5,32 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/gongt/go/tools/codegen"
-	"github.com/gongt/go/x/errors/errfmt"
 	"github.com/gongt/go/x/logger"
 	"github.com/gongt/go/x/system/fpath"
 	"github.com/stretchr/testify/require"
 )
 
 func Test_ParseFiles(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
-	me := myenv.TestingAssetsDir()
+	me := mytest.TestingAssetsDir()
 
 	f := fpath.New(me).Join("exports/internal")
-	errfmt.NoError(t, f.RealpathExisting())
+	mytest.NoError(t, f.RealpathExisting())
 	logger.Infof("输入: %s", f.Raw())
 
 	buff, err := ParseFiles(codegen.TestingEnvironment(t), f.Immutable())
 
-	errfmt.NoError(t, err)
+	mytest.NoError(t, err)
 
 	buff.Heading().WriteString("// SOME HEADING TEXT")
 	buff.SetPackageName("test_pkg")
 
 	expectFile := f.Immutable().Join("../output.go").Raw()
 	content, err := os.ReadFile(expectFile)
-	errfmt.NoError(t, err)
+	mytest.NoError(t, err)
 
 	defer func() {
 		if t.Failed() {

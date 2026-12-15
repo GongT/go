@@ -1,5 +1,7 @@
 package errors
 
+// 本文件重新导出标准库 errors 包中用到的部分函数和类型
+
 import stderrors "errors"
 
 func Unwrap(err error) error {

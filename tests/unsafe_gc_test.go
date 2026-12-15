@@ -5,7 +5,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/stretchr/testify/require"
 )
 
@@ -25,7 +25,7 @@ func noop(s string) {}
 //
 // 验证在调用runtime.GC()后，unsafe.Slice获取的字节切片仍然保持有效
 func Test_UnsafeStringSliceAlive(t *testing.T) {
-	myenv.T(t)
+	defer mytest.StartTesting(t)()
 
 	val := returnUnsafeHeap()
 
@@ -38,7 +38,7 @@ func Test_UnsafeStringSliceAlive(t *testing.T) {
 
 // 验证通过unsafe.Slice修改字符串内容后，字符串的值是否发生变化
 func Test_UnsafeModifyString(t *testing.T) {
-	myenv.T(t)
+	defer mytest.StartTesting(t)()
 
 	var str string
 	str = "the quick brown fox" + someString + "jumps over the lazy dog"

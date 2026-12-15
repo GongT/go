@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/gongt/go/x/system/fpath"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -20,7 +21,7 @@ func mapfrom(paths []*fpath.IPath) []string {
 }
 
 func TestClimbingPath(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	check := func(expected []string, actual iter.Seq[*fpath.IPath]) {
 		val := slices.Collect(actual)
@@ -36,7 +37,7 @@ func TestClimbingPath(t *testing.T) {
 }
 
 func TestFindUp(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	me, _ := myenv.CurrentFileLine()
 

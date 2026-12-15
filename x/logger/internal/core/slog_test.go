@@ -13,7 +13,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/gongt/go/x/lifecycle/app/quit"
 	"github.com/gongt/go/x/system/fpath"
 	"github.com/stretchr/testify/assert"
@@ -41,7 +41,7 @@ func (w failingConsoleWriter) Write([]byte) (int, error) {
 }
 
 func TestSlogDefaultIntegration(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	if !runSlogTestProcess(t) {
 		return
 	}
@@ -149,7 +149,7 @@ func TestSlogDefaultIntegration(t *testing.T) {
 }
 
 func TestSlogLazyInitialization(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	if !runSlogTestProcess(t) {
 		return
 	}
@@ -166,7 +166,7 @@ func TestSlogLazyInitialization(t *testing.T) {
 }
 
 func TestConcurrentLazyInitialization(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	if !runSlogTestProcess(t) {
 		return
 	}
@@ -190,7 +190,7 @@ func TestConcurrentLazyInitialization(t *testing.T) {
 }
 
 func TestSlogQuitRegistration(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	if root := os.Getenv("LOGGER_QUIT_TEST_DIR"); root != "" {
 		t.Setenv("LOGGER_RUN_DIR", "")
 		require.NoError(t, Init(Store(fpath.New(root).Join("main.jsonl").Raw())))

@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/internal/errors"
 	"github.com/gongt/go/x/system/fpath"
 	"github.com/gongt/go/x/system/fsys"
 )

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/internal/errors"
 )
 
 type Target interface {

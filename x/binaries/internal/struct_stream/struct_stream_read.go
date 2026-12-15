@@ -4,7 +4,7 @@ import (
 	"encoding/binary"
 	"io"
 
-	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/internal/errors"
 )
 
 // PeekSize 返回下一个结构化数据块的大小，没有数据返回0

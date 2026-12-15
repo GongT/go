@@ -3,14 +3,14 @@ package main
 import (
 	"testing"
 
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/gongt/go/x/sourcecode"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
 func TestGenerate(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	// 只读取 os 自身，并保留路径参数和错误返回值的不同组合。
 	bs := sourcecode.NewGoFileBuffer()

@@ -4,13 +4,13 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/gongt/go/x/logger"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestPathArrayPosix(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	p := NewPathArrayPosix("")
 
@@ -51,7 +51,7 @@ func TestPathArrayPosix(t *testing.T) {
 }
 
 func TestPathArrayPosixAddForceDuplicates(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	p := NewPathArrayPosix("")
 	// 重复输入应保持唯一，并将强制添加的路径移动到末尾。
@@ -60,7 +60,7 @@ func TestPathArrayPosixAddForceDuplicates(t *testing.T) {
 }
 
 func TestPathArrayWindows(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	p := NewPathArrayWindows("")
 
@@ -100,7 +100,7 @@ func TestPathArrayWindows(t *testing.T) {
 }
 
 func TestPathArrayWindowsAddForceDuplicates(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	p := NewPathArrayWindows("")
 	// 大小写不同的重复项仍应保持唯一，并移动到末尾。
@@ -109,7 +109,7 @@ func TestPathArrayWindowsAddForceDuplicates(t *testing.T) {
 }
 
 func TestEnv(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	r := GetPathEnvArray()
 	assert.NotNil(t, r)

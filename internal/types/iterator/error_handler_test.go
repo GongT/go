@@ -5,14 +5,14 @@ import (
 	"iter"
 	"testing"
 
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/stretchr/testify/assert"
 )
 
 var theErr = errors.New("An error occurred at i=5")
 
 func TestIterateBreak(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	var result []int
 	for i := range iterateOverValue(nil) {
@@ -23,7 +23,7 @@ func TestIterateBreak(t *testing.T) {
 }
 
 func TestErrorCatcher(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	var result []int
 	handler, errBox := RecordFirstErrorBreak()

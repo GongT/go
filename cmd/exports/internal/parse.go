@@ -9,9 +9,9 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/gongt/go/internal/errfmt"
 	"github.com/gongt/go/internal/types/iterator"
 	"github.com/gongt/go/tools/codegen"
-	"github.com/gongt/go/x/errors/errfmt"
 	"github.com/gongt/go/x/logger"
 	sourcecode "github.com/gongt/go/x/sourcecode"
 	"github.com/gongt/go/x/system/fpath"

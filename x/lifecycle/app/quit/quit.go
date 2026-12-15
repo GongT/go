@@ -5,9 +5,9 @@ import (
 	"log"
 	"os"
 
+	"github.com/gongt/go/internal/errfmt"
+	"github.com/gongt/go/internal/errors"
 	"github.com/gongt/go/internal/myenv"
-	"github.com/gongt/go/x/errors"
-	"github.com/gongt/go/x/errors/errfmt"
 	"github.com/gongt/go/x/lifecycle/app/internal"
 )
 

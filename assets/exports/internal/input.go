@@ -3,7 +3,7 @@
 package internal
 
 import (
-	altername "github.com/gongt/go/x/errors/stacktrace"
+	altername "github.com/gongt/go/internal/types/stacktrace"
 )
 
 // @private

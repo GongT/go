@@ -13,7 +13,7 @@ This repository is my Go monorepo project, contains multiple Go packages and CLI
 - Prefer modern (newest, not limited to current version) Go syntax and standard-library capabilities. Never write any code for backward compatibility.
 - When multiple approaches are valid, choose the clearer and more idiomatic modern Go approach.
 - Use `require` and `assert` in `github.com/stretchr/testify` for testing, avoid directly calling `t.Xxx`.
-	- Add `myenv.RedirectDebugTesting(t)` statement at the beginning of each Test function.
+	- Add `defer mytest.StartTesting(t)()` statement at the beginning of each Test function.
 	- Use same package name for test files as the package being tested, not `<package>_test`.
 
 ## Error Message Localization, Comments

@@ -9,12 +9,12 @@ import (
 	"go/types"
 	"strings"
 
-	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/internal/errors"
+	CSI "github.com/gongt/go/internal/string/csi"
+	writercache "github.com/gongt/go/internal/string/writer_cache"
 	"github.com/gongt/go/x/ifaces"
 	"github.com/gongt/go/x/logger"
 	"github.com/gongt/go/x/sourcecode/internal/stl"
-	CSI "github.com/gongt/go/x/types/string/csi"
-	writercache "github.com/gongt/go/x/types/string/writer_cache"
 )
 
 var _ ifaces.ModernWriter = (GoFileBuffer)(nil)

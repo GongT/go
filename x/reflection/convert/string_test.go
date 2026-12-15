@@ -3,7 +3,7 @@ package convert
 import (
 	"testing"
 
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -22,7 +22,7 @@ func (c *canString) FromString(s string) {
 }
 
 func TestConvertString(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	var res1 string
 	res1, err := ConvertToString(123)

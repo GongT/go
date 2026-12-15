@@ -7,7 +7,7 @@ import (
 	"sync"
 
 	"github.com/goforj/godump"
-	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/internal/errors"
 	"github.com/gongt/go/x/logger"
 	"github.com/gongt/go/x/sourcecode/internal/ast_reader"
 	"github.com/gongt/go/x/sourcecode/internal/shared"

@@ -4,13 +4,13 @@ import (
 	"encoding/binary"
 	"testing"
 
-	"github.com/gongt/go/internal/myenv"
-	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/internal/errors"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/stretchr/testify/require"
 )
 
 func TestChunkReaderWrite(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	stream := New()
 

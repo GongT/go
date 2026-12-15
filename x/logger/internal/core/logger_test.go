@@ -16,9 +16,9 @@ import (
 	"testing/slogtest"
 	"time"
 
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
+	"github.com/gongt/go/internal/string/colors"
 	"github.com/gongt/go/x/system/fpath"
-	"github.com/gongt/go/x/types/string/colors"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -36,7 +36,7 @@ func testLogger(t *testing.T, writer *bytes.Buffer) (*runtimeState, *Logger) {
 }
 
 func TestApplyTagsAndInstanceOverrides(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	require.NoError(t, ApplyTags("svc*,other"))
 	root := &loggerNode{tag: "svc"}
 	child := &loggerNode{tag: "svc:child", parent: root}
@@ -63,7 +63,7 @@ func TestApplyTagsAndInstanceOverrides(t *testing.T) {
 }
 
 func TestRoutingFormatsConsoleAndJSON(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	require.NoError(t, ApplyTags("*"))
 	var output bytes.Buffer
 	rt, logger := testLogger(t, &output)
@@ -100,7 +100,7 @@ func TestRoutingFormatsConsoleAndJSON(t *testing.T) {
 }
 
 func TestLevelInheritanceAndRouting(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	require.NoError(t, ApplyTags("*"))
 	var output bytes.Buffer
 	rt, parent := testLogger(t, &output)
@@ -182,7 +182,7 @@ func TestLevelInheritanceAndRouting(t *testing.T) {
 }
 
 func TestHandlerTagFilteringAndOverrides(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	require.NoError(t, ApplyTags("svc:allowed*"))
 	var output bytes.Buffer
 	rt, parent := testLogger(t, &output)
@@ -214,7 +214,7 @@ func TestHandlerTagFilteringAndOverrides(t *testing.T) {
 }
 
 func TestConcurrentLevelInheritance(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	var output bytes.Buffer
 	rt, parent := testLogger(t, &output)
 	require.NoError(t, parent.Set(DisableConsole()))
@@ -253,7 +253,7 @@ func TestConcurrentLevelInheritance(t *testing.T) {
 }
 
 func TestSpecialBypassesLevelsAndWritesRawRecord(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	require.NoError(t, ApplyTags("*"))
 	var output bytes.Buffer
 	cfg := defaultConfig()
@@ -282,7 +282,7 @@ func TestSpecialBypassesLevelsAndWritesRawRecord(t *testing.T) {
 }
 
 func TestSpecialUsesHandlerChain(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	require.NoError(t, ApplyTags("*"))
 	var output bytes.Buffer
 	rt, logger := testLogger(t, &output)
@@ -331,7 +331,7 @@ func TestSpecialUsesHandlerChain(t *testing.T) {
 }
 
 func TestSpecialReportsHandlerErrors(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	require.NoError(t, ApplyTags("*"))
 	var output bytes.Buffer
 	rt, logger := testLogger(t, &output)
@@ -368,7 +368,7 @@ func (h *specialContextHandler) WithAttrs([]slog.Attr) slog.Handler { return h }
 func (h *specialContextHandler) WithGroup(string) slog.Handler      { return h }
 
 func TestSpecialPropagatesContextToHandler(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	var output bytes.Buffer
 	rt, logger := testLogger(t, &output)
 	handler := &specialContextHandler{}
@@ -386,7 +386,7 @@ func TestSpecialPropagatesContextToHandler(t *testing.T) {
 }
 
 func TestJSONUsesUnixSeconds(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	require.NoError(t, ApplyTags("*"))
 	var output bytes.Buffer
 	rt, logger := testLogger(t, &output)
@@ -421,7 +421,7 @@ func TestJSONUsesUnixSeconds(t *testing.T) {
 }
 
 func TestSlogHandlerContract(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	cfg := defaultConfig()
 	cfg.store = filepath.Join(t.TempDir(), "main.log")
 	cfg.consoleEnable = false
@@ -448,7 +448,7 @@ func TestSlogHandlerContract(t *testing.T) {
 }
 
 func TestCaptureScopesAndLifecycle(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	require.NoError(t, ApplyTags("*"))
 	var output bytes.Buffer
 	rt, parent := testLogger(t, &output)
@@ -497,7 +497,7 @@ func (s testSpecial) JsonFile() string { return s.file }
 func (s testSpecial) Console() string { return s.console }
 
 func TestConsoleOwnershipQueuesOtherInstances(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	var output bytes.Buffer
 	console := newConsoleController(&output)
 	owner := &loggerNode{id: 1}
@@ -517,7 +517,7 @@ func TestConsoleOwnershipQueuesOtherInstances(t *testing.T) {
 }
 
 func TestCaptureLimitAndChildPathValidation(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	require.NoError(t, ApplyTags("*"))
 	var output bytes.Buffer
 	rt, logger := testLogger(t, &output)
@@ -537,7 +537,7 @@ func TestCaptureLimitAndChildPathValidation(t *testing.T) {
 }
 
 func TestRetentionRemovesOnlyExcessManagedRuns(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	root := t.TempDir()
 	names := []string{
 		"2025-01-01 00:00:00",
@@ -569,7 +569,7 @@ func TestRetentionRemovesOnlyExcessManagedRuns(t *testing.T) {
 }
 
 func TestRuntimeUsesInheritedRunDirectoryAndStoreFilename(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	runDir := filepath.Join(t.TempDir(), "parent-run")
 	require.NoError(t, os.Mkdir(runDir, 0o755))
 	t.Setenv("LOGGER_RUN_DIR", runDir)
@@ -606,7 +606,7 @@ func TestRuntimeUsesInheritedRunDirectoryAndStoreFilename(t *testing.T) {
 }
 
 func TestRuntimeUpdatesLatestLink(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	t.Setenv("LOGGER_RUN_DIR", "")
 	for _, mode := range []string{"不存在", "旧链接", "普通文件"} {
 		t.Run(mode, func(t *testing.T) {
@@ -647,7 +647,7 @@ func TestRuntimeUpdatesLatestLink(t *testing.T) {
 }
 
 func TestResolveStoreTreatsExtensionlessPathsAsDirectories(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	t.Setenv("LOGS_DIRECTORY", t.TempDir())
 	defaultRoot, err := defaultLogRoot()
 	require.NoError(t, err)
@@ -677,7 +677,7 @@ func TestResolveStoreTreatsExtensionlessPathsAsDirectories(t *testing.T) {
 }
 
 func TestPublishRunDirForChildProcesses(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	t.Setenv("LOGGER_RUN_DIR", "")
 	cfg := defaultConfig()
 	cfg.store = filepath.Join(t.TempDir(), "main.jsonl")
@@ -692,7 +692,7 @@ func TestPublishRunDirForChildProcesses(t *testing.T) {
 }
 
 func TestInitPublishesRunDirectory(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	t.Setenv("LOGGER_RUN_DIR", "")
 	store := filepath.Join(t.TempDir(), "main.jsonl")
 	require.NoError(t, Init(Store(store), Console(LevelWarn), File(LevelDebug)))
@@ -746,7 +746,7 @@ func TestInitPublishesRunDirectory(t *testing.T) {
 }
 
 func TestWaitingOwnerAcquiresAfterRelease(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 	console := newConsoleController(&bytes.Buffer{})
 	first := &loggerNode{id: 1}
 	second := &loggerNode{id: 2}

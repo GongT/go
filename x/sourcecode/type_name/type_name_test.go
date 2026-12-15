@@ -4,12 +4,12 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestTranslateType(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	assert.Equal(t, "布尔值", TranslateType(reflect.TypeFor[bool]()))
 	assert.Equal(t, "任意接口", TranslateType(reflect.TypeFor[any]()))

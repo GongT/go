@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/stretchr/testify/require"
 )
 
@@ -13,7 +13,7 @@ type testStruct struct {
 }
 
 func TestIsTypeScalar(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	require.True(t, IsTypeScalar(reflect.TypeFor[int]()))
 	require.False(t, IsTypeScalar(reflect.TypeFor[[]int]()))
@@ -21,7 +21,7 @@ func TestIsTypeScalar(t *testing.T) {
 }
 
 func TestIsTypeContainer(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	require.True(t, IsTypeContainer(reflect.TypeFor[[]int]()))
 	require.True(t, IsTypeContainer(reflect.TypeFor[map[int]string]()))
@@ -31,14 +31,14 @@ func TestIsTypeContainer(t *testing.T) {
 }
 
 func TestIsTypeSerializable(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	require.True(t, IsTypeSerializable(reflect.TypeFor[int]()))
 	require.False(t, IsTypeSerializable(reflect.TypeFor[*int]()))
 }
 
 func TestIndirect(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	var a ****int
 	require.Equal(t, reflect.TypeFor[int](), IndirectType(reflect.TypeOf(a)))
@@ -55,7 +55,7 @@ func TestIndirect(t *testing.T) {
 }
 
 func TestInstantiate(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	var a ****int
 	val1 := InstantiateType(reflect.TypeOf(a))
@@ -80,7 +80,7 @@ func TestInstantiate(t *testing.T) {
 }
 
 func TestPointers(t *testing.T) {
-	myenv.RedirectDebugTesting(t)
+	defer mytest.StartTesting(t)()
 
 	var a ****string
 

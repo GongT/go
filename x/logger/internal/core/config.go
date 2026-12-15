@@ -3,7 +3,7 @@ package core
 import (
 	"log/slog"
 
-	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/internal/errors"
 )
 
 // Option 配置初始化或创建日志实例时使用的选项。

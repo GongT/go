@@ -4,7 +4,7 @@ import (
 	"log/slog"
 
 	"github.com/gongt/go/x/logger"
-	"github.com/gongt/go/x/types/string/colors"
+	"github.com/gongt/go/internal/string/colors"
 )
 
 func basicExample() {
