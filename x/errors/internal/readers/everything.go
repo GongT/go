@@ -1,8 +1,6 @@
 package readers
 
-import (
-	"github.com/gongt/go/internal/std/stacktrace"
-)
+import stacktrace "github.com/gongt/go/internal/std/stacktrace"
 
 type Error interface {
 	error

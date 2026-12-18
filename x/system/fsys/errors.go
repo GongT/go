@@ -5,7 +5,7 @@ import (
 	"os"
 
 	"github.com/gongt/go/x/errors"
-	"github.com/gongt/go/x/system/fpath"
+	"github.com/gongt/go/x/system/path"
 )
 
 var ErrFileSystem = errors.NewTemplate("文件系统操作错误 (%s)")

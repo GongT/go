@@ -7,7 +7,6 @@ import (
 
 	"github.com/gongt/go/internal/myenv"
 	"github.com/gongt/go/internal/string/shared"
-	"github.com/gongt/go/internal/string/strtools"
 	"github.com/gongt/go/x/errors"
 )
 
@@ -131,7 +130,7 @@ func (sb *streamBuffer) Write(p []byte) (int, error) {
 
 // WriteString 向缓冲区中写入字符串
 func (b *streamBuffer) WriteString(s string) (n int, err error) {
-	return b.Write(strtools.UnsafeBytes(s))
+	return b.Write([]byte(s))
 }
 
 /* 免内存分配复制接口 */

@@ -13,7 +13,7 @@ import (
 	"github.com/gongt/go/internal/myenv"
 	"github.com/gongt/go/x/errors"
 	"github.com/gongt/go/x/logger"
-	"github.com/gongt/go/x/system/fpath"
+	fpath "github.com/gongt/go/x/system/path"
 )
 
 type ListenFds struct {

@@ -13,7 +13,7 @@ import (
 	"testing"
 
 	"github.com/gongt/go/internal/myenv/mytest"
-	"github.com/gongt/go/x/system/fpath"
+	"github.com/gongt/go/x/system/path"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -65,7 +65,7 @@ func TestGzipMainAndChildFiles(t *testing.T) {
 	assert.Equal(t, "主日志", mainRecords[0]["msg"])
 	assert.Equal(t, "main", mainRecords[0]["tag"])
 	assert.Equal(t, "main", mainRecords[1]["tag"])
-	assert.Equal(t, map[string]any{"event": "clear"}, mainRecords[1]["message"])
+	assert.Equal(t, map[string]any{"event": "clear"}, mainRecords[1]["msg"])
 	childRecords := readCompressedRecords(t, childFile.path)
 	require.Len(t, childRecords, 1)
 	assert.Equal(t, "子日志", childRecords[0]["msg"])

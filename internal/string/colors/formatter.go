@@ -1,9 +1,11 @@
 package colors
 
-import "fmt"
+import (
+	"fmt"
+	"log/slog"
+)
 
 var _ ColorString = (*colorFormat)(nil)
-var _ fmt.Stringer = (*colorFormat)(nil)
 var _ FormatterRecord = (*colorFormat)(nil)
 
 type FormatterRecord interface {
@@ -12,6 +14,8 @@ type FormatterRecord interface {
 
 	// Params 返回格式化字符串的参数列表
 	Params() []any
+
+	fmt.Stringer
 }
 
 // colorFormat 记录一个格式化字符串及其内容，延迟到实际使用时再进行格式化
@@ -44,6 +48,11 @@ func (c *colorFormat) Monochrome() string {
 // String implements [ColorString].
 func (c *colorFormat) String() string {
 	return fmt.Sprintf(c.format, c.convert_parts(false)...)
+}
+
+// LogValue 返回用于结构化日志的纯文本。
+func (c *colorFormat) LogValue() slog.Value {
+	return slog.StringValue(c.Monochrome())
 }
 
 // Format implements [FormatterRecord].

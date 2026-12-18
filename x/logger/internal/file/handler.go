@@ -50,9 +50,9 @@ func (h *Handler) Handle(ctx context.Context, record slog.Record) error {
 		if message, ok := shared.Special(record); ok {
 			return h.handleSpecial(message.JsonFile(), record.PC)
 		}
-		return h.handleSpecial(record.Message, record.PC)
+		return h.handleSpecial(shared.FileRecord(record).Message, record.PC)
 	}
-	return h.handler.Handle(ctx, shared.RebuildRecord(record, false))
+	return h.handler.Handle(ctx, shared.FileRecord(record))
 }
 
 func (h *Handler) handleSpecial(raw string, pc uintptr) error {
@@ -67,7 +67,7 @@ func (h *Handler) handleSpecial(raw string, pc uintptr) error {
 	record, err := json.Marshal(struct {
 		Tag     string `json:"tag,omitempty"`
 		Level   string `json:"level"`
-		Message any    `json:"message"`
+		Message any    `json:"msg"`
 		Source  struct {
 			File     string `json:"file"`
 			Line     int    `json:"line"`

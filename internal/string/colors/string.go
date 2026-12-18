@@ -2,6 +2,7 @@ package colors
 
 import (
 	"fmt"
+	"log/slog"
 )
 
 type ColorString interface {
@@ -25,12 +26,12 @@ type colorStr struct {
 	Style *Style
 }
 
-// String 创建一个带指定样式的 [ColorString]
+// String 创建一个默认样式的 [ColorString] 可随后修改
 func String(s string) ColorString {
 	return colorStr{string: s, Style: &Style{}}
 }
 
-// S 创建一个默认样式的 [ColorString] 可随后修改
+// S 创建一个带指定样式的 [ColorString]
 func S(s string, style *Style) ColorString {
 	if style == nil {
 		style = &Style{}
@@ -40,6 +41,11 @@ func S(s string, style *Style) ColorString {
 
 func (c colorStr) String() string {
 	return c.string
+}
+
+// LogValue 返回用于结构化日志的纯文本。
+func (c colorStr) LogValue() slog.Value {
+	return slog.StringValue(c.Monochrome())
 }
 
 func (c colorStr) Monochrome() string {

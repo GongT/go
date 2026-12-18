@@ -15,7 +15,7 @@ import (
 
 	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/gongt/go/x/lifecycle/app/quit"
-	"github.com/gongt/go/x/system/fpath"
+	"github.com/gongt/go/x/system/path"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -107,7 +107,7 @@ func TestSlogDefaultIntegration(t *testing.T) {
 	assert.Contains(t, output.String(), "标准特殊消息")
 	data, err = os.ReadFile(Default().file.path)
 	require.NoError(t, err)
-	assert.Contains(t, string(data), `"message":"标准特殊消息"`)
+	assert.Contains(t, string(data), `"msg":"标准特殊消息"`)
 
 	// 标准 slog 输出遵循捕获和标签覆盖，禁用标签不影响文件。
 	require.NoError(t, Default().Capture())

@@ -6,7 +6,6 @@ import (
 	"math"
 
 	"github.com/gongt/go/internal/std/stacktrace"
-	"github.com/gongt/go/internal/string/strtools"
 	"github.com/gongt/go/x/errors"
 )
 
@@ -33,7 +32,7 @@ func (sb *structuredBuffer) Write(data []byte) (int, error) {
 }
 
 func (sb *structuredBuffer) WriteString(s string) (int, error) {
-	return sb.Write(strtools.UnsafeBytes(s))
+	return sb.Write([]byte(s))
 }
 
 // ReadFrom 从指定的io.Reader中读取，准备给Read使用

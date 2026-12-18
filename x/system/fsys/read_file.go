@@ -4,7 +4,7 @@ import (
 	"os"
 
 	"github.com/gongt/go/x/errors"
-	"github.com/gongt/go/x/system/fpath"
+	"github.com/gongt/go/x/system/path"
 )
 
 // ReadFileOrEmpty 如果文件存在则读取文件内容，否则返回空字节

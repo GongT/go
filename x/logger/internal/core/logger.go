@@ -8,6 +8,7 @@ import (
 	"sync"
 	"sync/atomic"
 
+	"github.com/gongt/go/internal/string/colors"
 	"github.com/gongt/go/x/errors"
 	"github.com/gongt/go/x/lifecycle/app/quit"
 	"github.com/gongt/go/x/logger/internal/shared"
@@ -293,20 +294,33 @@ func (l *Logger) logE(ctx context.Context, level slog.Level, message any, pc uin
 	if ctx == nil {
 		ctx = context.Background()
 	}
-	msg, colorMsg, params, err := normalizeMessage(message, terminalColorEnabled())
-	if err != nil {
-		return err
+	var err1 error
+	record := slog.NewRecord(runtimeNow(), level, "", pc)
+	switch value := message.(type) {
+	case string:
+		record.Message = value
+	case fmt.Stringer:
+		record.AddAttrs(slog.Any(shared.MessageKey, shared.MessageData{Message: message}))
+	default:
+		style := colors.Fore(colors.RGB(255, 0, 0), colors.StBold)
+		message = colors.Message(
+			colors.RawEscape(colors.CSI+style.Open()+"m"),
+			colors.NewDumper("不支持的日志消息类型", message),
+			colors.RawEscape(colors.CSI+style.Close()+"m"),
+		)
+		record.Level = slog.LevelError
+		record.AddAttrs(slog.Any(shared.MessageKey, shared.MessageData{Message: message}))
+		err1 = errors.NewAnonymous("不支持的日志消息类型：%T", message)
 	}
-	record := slog.NewRecord(runtimeNow(), level, msg, pc)
-	if colorMsg != msg || params != nil {
-		record.AddAttrs(slog.Any(shared.MessageKey, shared.MessageData{Console: colorMsg, Params: params}))
-	}
+
 	record.Add(args...)
-	err = l.handler.Handle(ctx, record)
+
+	err := l.handler.Handle(ctx, record)
 	if err != nil {
 		return errors.Extend(err, "写入日志失败")
 	}
-	return nil
+
+	return err1
 }
 
 // Log 按指定级别写入日志；需要处理错误时可使用 [Logger.LogE]。

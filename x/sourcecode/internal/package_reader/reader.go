@@ -4,25 +4,27 @@ import (
 	"go/parser"
 	"os"
 
+	"github.com/gongt/go/internal/types/collection"
 	"github.com/gongt/go/x/errors"
 	"github.com/gongt/go/x/logger"
-	"github.com/gongt/go/x/sourcecode/internal/go_mod"
-	"github.com/gongt/go/x/system/fpath"
+	fpath "github.com/gongt/go/x/system/path"
 )
 
 // PackageReader 用于读取和解析指定目录下的 Go 包信息。
 type PackageReader struct {
 	dir     fpath.IPath
-	modFile *go_mod.GoModFile
+	modFile *GoModFile
 
 	// Mode 表示解析单个Go文件时使用的解析模式。
 	Mode parser.Mode
 	// IgnoreSyntaxError 表示是否忽略语法错误，默认false。
 	IgnoreSyntaxError bool
 
+	readfileCache collection.AsyncMap[[]byte]
+
 	/* 过滤参数 */
 
-	// Recursive 表示是否递归读取子目录中的Go文件。
+	// Recursive 表示是否递归读取子目录中的Go文件。注意和“递归依赖树”区分。
 	Recursive bool
 	// Testing 表示是否在测试模式下读取包，通常会影响对_test.go 文件的处理。
 	Testing bool
@@ -56,15 +58,18 @@ func NewPackageReader[T fpath.PathLike](dirPath T) (*PackageReader, error) {
 	return r, nil
 }
 
-func ReuseGoMod(r *PackageReader, modFile *go_mod.GoModFile) {
+func ReuseGoMod(r *PackageReader, modFile *GoModFile) {
+	if r.modFile != nil {
+		panic("modFile 字段已经存在")
+	}
 	r.modFile = modFile
 }
 
 // Module 返回当前包所在的Go模块的GoModFile
-func (r *PackageReader) Module() (*go_mod.GoModFile, error) {
+func (r *PackageReader) Module() (*GoModFile, error) {
 	if r.modFile == nil {
 		var err error
-		r.modFile, err = go_mod.FindGoMod(&r.dir)
+		r.modFile, err = FindGoMod(&r.dir)
 		if err != nil {
 			return nil, err
 		}

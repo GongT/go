@@ -7,10 +7,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gongt/go/internal/std/stacktrace"
+	stacktrace "github.com/gongt/go/internal/std/stacktrace"
 	"github.com/gongt/go/x/errors"
-	"github.com/gongt/go/x/system/fpath"
 	"github.com/gongt/go/x/system/fsys"
+	fpath "github.com/gongt/go/x/system/path"
 )
 
 type cacheEntry struct {

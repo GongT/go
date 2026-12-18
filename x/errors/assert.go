@@ -12,7 +12,7 @@ type myAssertEngine struct{}
 
 // AssertFailed implements [assertion.engineType].
 func (m *myAssertEngine) AssertFailed(message string) error {
-	return ErrAssertionFailed.New(message)
+	return ErrAssertionFailed.NewSkip(1, message)
 }
 
 // EqualsFailed implements [assertion.engineType].

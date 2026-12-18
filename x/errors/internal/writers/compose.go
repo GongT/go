@@ -3,7 +3,7 @@ package writers
 import (
 	"fmt"
 
-	"github.com/gongt/go/internal/std/stacktrace"
+	stacktrace "github.com/gongt/go/internal/std/stacktrace"
 	"github.com/gongt/go/x/errors/internal/readers"
 	"github.com/gongt/go/x/ifaces/ifaces_stream"
 )
@@ -70,14 +70,21 @@ func (m *ErrorImpl) Format(s fmt.State, verb rune) {
 	if verb == 'v' {
 		w(m.TypeName)
 		w(": ")
-		w(m.CurrentMessage)
-		if s.Flag('+') {
-			w(" (")
+		if m.CurrentMessage != "" {
+			w(m.CurrentMessage)
+			if s.Flag('+') {
+				w(" (")
+				w(m.OriginalError())
+				w(")\n")
+			}
+		} else {
 			w(m.OriginalError())
-			w(")\n")
+		}
 
+		if s.Flag('+') {
 			stacktrace.FormatStackTraceDefault(ifaces_stream.ModernizeWriter(s), m.StackArray)
 		}
+
 		if !s.Flag('#') {
 			return
 		}

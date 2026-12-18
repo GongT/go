@@ -8,7 +8,7 @@ import (
 	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/gongt/go/tools/codegen"
 	"github.com/gongt/go/x/logger"
-	"github.com/gongt/go/x/system/fpath"
+	fpath "github.com/gongt/go/x/system/path"
 	"github.com/stretchr/testify/require"
 )
 

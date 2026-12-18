@@ -1,5 +1,10 @@
 package assertion
 
+import (
+	"fmt"
+	"reflect"
+)
+
 type engineType interface {
 	// AssertFailed 当断言失败时调用
 	AssertFailed(message string) error
@@ -31,6 +36,13 @@ func ReplaceEngine(newEngine engineType) {
 func Ok(condition bool, message string) {
 	if !condition {
 		panic(getEngine().AssertFailed(message))
+	}
+}
+
+func Type[Want any](value any, message string) {
+	if _, ok := value.(Want); !ok {
+		t := reflect.TypeFor[Want]()
+		panic(getEngine().AssertFailed(fmt.Sprintf("%s: 类型不匹配: %T != %s", message, value, t.Name())))
 	}
 }
 

@@ -75,7 +75,7 @@ func TestErrorHelpers(t *testing.T) {
 	assert.True(t, found)
 	assert.Same(t, cause, rootReason)
 	assert.True(t, with.FindStackTrace() != nil)
-	assert.False(t, With(nil).FindStackTrace() != nil)
+	assert.NotNil(t, With(nil).FindStackTrace())
 	assert.False(t, With(root).IsSeparatable())
 	assert.Nil(t, With(root).Separate())
 	type stackError interface {

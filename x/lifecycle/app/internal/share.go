@@ -4,7 +4,7 @@ import (
 	"io"
 	"sync"
 
-	"github.com/gongt/go/internal/types/slices"
+	"github.com/gongt/go/internal/types/collection"
 )
 
 var GlobalRegistry []io.Closer
@@ -19,7 +19,7 @@ func RegisterQuit(r io.Closer) {
 func UnregisterQuit(r io.Closer) {
 	Mutex.Lock()
 	defer Mutex.Unlock()
-	GlobalRegistry = slices.RemoveItem(GlobalRegistry, r)
+	GlobalRegistry = collection.RemoveElementsInplace(GlobalRegistry, r)
 }
 
 func DangerCleanup() {

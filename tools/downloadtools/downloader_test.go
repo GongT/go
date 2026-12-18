@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"github.com/gongt/go/internal/myenv/mytest"
-	"github.com/gongt/go/x/system/fpath"
+	fpath "github.com/gongt/go/x/system/path"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

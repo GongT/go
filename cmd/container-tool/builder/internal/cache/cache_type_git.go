@@ -1,6 +1,6 @@
 package cache
 
-import "github.com/gongt/go/x/system/fpath"
+import "github.com/gongt/go/x/system/path"
 
 type GitInfo struct {
 	Branch  string // 分支名称、标签、提交哈希

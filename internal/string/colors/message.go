@@ -2,6 +2,7 @@ package colors
 
 import (
 	"fmt"
+	"log/slog"
 	"strings"
 )
 
@@ -23,15 +24,21 @@ func (m *colorMessage) String() string {
 	return m.Monochrome()
 }
 
+// LogValue 返回用于结构化日志的纯文本。
+func (m *colorMessage) LogValue() slog.Value {
+	return slog.StringValue(m.Monochrome())
+}
+
 func (m *colorMessage) Monochrome() string {
 	var result strings.Builder
 	for _, p := range m.parts {
-
 		switch v := p.(type) {
-		case string:
-			result.WriteString(v)
 		case ColorString:
 			result.WriteString(v.Monochrome())
+		case fmt.Stringer:
+			result.WriteString(v.String())
+		case string:
+			result.WriteString(v)
 		default:
 			fmt.Fprintf(&result, "%v", v)
 		}

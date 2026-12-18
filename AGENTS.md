@@ -52,6 +52,11 @@ This repository is my Go monorepo project, contains multiple Go packages and CLI
 - Only allow one `type ... struct{}` with methods in a single file. `func`, `interface` and struct without methods does not have this restriction.
 - Only allow one `func init()` at package level, and it should be in a dedicated file, typically named `init.go`.
 - Private APIs is prefer to be placed inside a `internal` package.
+- Prefer using Builder pattern for constructing strings, bytes and other similar data structures. When designing functions that produce such data, prefer output argument for a Builder instance rather than returning a string.
+	- Prefer: `func createSomething(bs *strings.Builder, ...) { ... }`
+	- Avoid: `func createSomething(...) string { return "" }` or even `func createSomething(...) string { sb := &strings.Builder{}; ...; return sb.String() }`
+	- Especially when a function is constructing sequences from multiple other functions or sources. `source1() + source2() + source3()` is strictly discouraged. `source1(sb); source2(sb); source3(sb)` is preferred.
+	
 
 ## Example Patterns
 

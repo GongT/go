@@ -10,7 +10,7 @@ import (
 	"github.com/gongt/go/internal/myenv"
 	"github.com/gongt/go/tools/codegen"
 	"github.com/gongt/go/x/lifecycle/app/quit"
-	"github.com/gongt/go/x/system/fpath"
+	fpath "github.com/gongt/go/x/system/path"
 )
 
 const MAGIC_STRING = "33084b74-3121-47cd-9093-db68da5893bc"
@@ -30,7 +30,7 @@ func main() {
 	myenv.Must(env.ParseArgs(&opts))
 	myenv.Must(env.NoMoreArgs())
 
-	if !allowFileName.MatchString(env.InputPath().Base().Name) {
+	if !allowFileName.MatchString(env.InputPath().Base().Name()) {
 		panic(errors.New("此生成器仅支持在 exports_xxx.go 中使用"))
 	}
 

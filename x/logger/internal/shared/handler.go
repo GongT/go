@@ -3,6 +3,8 @@ package shared
 import (
 	"fmt"
 	"log/slog"
+
+	"github.com/gongt/go/internal/string/colors"
 )
 
 const (
@@ -70,32 +72,45 @@ func UnixTimeAttr(groups []string, attr slog.Attr) slog.Attr {
 }
 
 type MessageData struct {
-	Console string
-	Params  []any
+	Message any
 }
 
-func RebuildRecord(record slog.Record, forConsole bool) slog.Record {
+func RebuildRecord(record slog.Record) (slog.Record, any) {
 	rebuilt := slog.NewRecord(record.Time, record.Level, record.Message, record.PC)
-	var data *MessageData
+	var message any
 	record.Attrs(func(attr slog.Attr) bool {
 		if attr.Key == MessageKey {
 			if value, ok := attr.Value.Any().(MessageData); ok {
-				copy := value
-				data = &copy
+				message = value.Message
 				return true
 			}
 		}
 		rebuilt.AddAttrs(attr)
 		return true
 	})
-	if data != nil {
-		if forConsole {
-			rebuilt.Message = data.Console
-		} else if data.Params != nil {
-			rebuilt.AddAttrs(slog.Any("params", data.Params))
+	return rebuilt, message
+}
+
+func FileRecord(record slog.Record) slog.Record {
+	record, message := RebuildRecord(record)
+	switch value := message.(type) {
+	case colors.FormatterRecord:
+		record.Message = value.Format()
+		params := append([]any(nil), value.Params()...)
+		for i, param := range params {
+			if colored, ok := param.(colors.ColorString); ok {
+				params[i] = colored.Monochrome()
+			}
 		}
+		if params != nil {
+			record.AddAttrs(slog.Any("params", params))
+		}
+	case colors.ColorString:
+		record.Message = value.Monochrome()
+	case fmt.Stringer:
+		record.Message = value.String()
 	}
-	return rebuilt
+	return record
 }
 
 func LevelName(level slog.Level) string {

@@ -1,10 +1,12 @@
 package main
 
 import (
+	"errors"
 	"log/slog"
 
-	"github.com/gongt/go/x/logger"
+	"github.com/gongt/go/internal/std/stacktrace"
 	"github.com/gongt/go/internal/string/colors"
+	"github.com/gongt/go/x/logger"
 )
 
 func basicExample() {
@@ -17,4 +19,5 @@ func basicExample() {
 
 	r := logger.Default().With(slog.String("context", "with"))
 	r.Error("带有上下文的错误日志")
+	r.Info("错误对象", "error", stacktrace.EnsureTrace(errors.New("一个错误")))
 }

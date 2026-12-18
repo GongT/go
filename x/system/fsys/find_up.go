@@ -4,7 +4,7 @@ import (
 	"iter"
 	"os"
 
-	"github.com/gongt/go/x/system/fpath"
+	fpath "github.com/gongt/go/x/system/path"
 )
 
 // 从startDir开始，向上展开每个目录，直到满足predicate的条件

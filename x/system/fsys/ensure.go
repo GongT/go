@@ -4,7 +4,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/gongt/go/x/system/fpath"
+	"github.com/gongt/go/x/system/path"
 )
 
 // EnsureDirExists 确保目录存在，如果不存在则创建

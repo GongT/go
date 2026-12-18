@@ -6,15 +6,14 @@
 package types
 
 import (
-	pkg4 "cmp"
-	pkg3 "iter"
+	pkg3 "cmp"
+	pkg2 "iter"
 
 	pkg0 "github.com/gongt/go/internal/types/collection"
-	pkg1 "github.com/gongt/go/internal/types/config_loader"
-	pkg2 "github.com/gongt/go/internal/types/iterator"
-	pkg5 "github.com/gongt/go/internal/types/numbers"
+	pkg1 "github.com/gongt/go/internal/types/iterator"
+	pkg4 "github.com/gongt/go/internal/types/numbers"
+	pkg5 "github.com/gongt/go/internal/types/serialize"
 	pkg6 "github.com/gongt/go/internal/types/sets"
-	pkg7 "github.com/gongt/go/internal/types/slices"
 )
 
 /* ------------------ ./internal/types/collection/collection.go ------------------- */
@@ -26,68 +25,145 @@ type RemoveFunc = pkg0.RemoveFunc
 // SharedCollection 线程安全的 [Collection]
 type SharedCollection[T comparable] = pkg0.SharedCollection[T]
 
-/* --------------- ./internal/types/config_loader/config_regexp.go ---------------- */
+/* --------------------- ./internal/types/collection/fill.go ---------------------- */
 
-// Regexp 是一个包装了 regexp.Regexp 的结构体，用于从配置文件中读取
-type Regexp = pkg1.Regexp
+// Fill 填充切片
+func Fill[E any](arg1 []E, arg2 E) {
+	pkg0.Fill(arg1, arg2)
+}
+
+/* -------------------- ./internal/types/collection/filter.go --------------------- */
+
+// InPlaceSlice 根据 enable 决定返回原切片或新切片
+//
+//   - 如果 enable 为 true，则返回原切片，长度为 0
+//   - 如果 enable 为 false，则返回一个新的切片，容量与原切片相同，长度为 0
+func InPlaceSlice[T any](arg1 []T, arg2 bool) []T {
+	return pkg0.InPlaceSlice(arg1, arg2)
+}
+
+// IntersectInplace 将a中不存在于b的元素移除，即a和b的交集
+//
+// 同时还会移除重复元素
+func IntersectInplace[T comparable](arg1 []T, arg2 []T) []T {
+	return pkg0.IntersectInplace(arg1, arg2...)
+}
+
+// Intersect 将a中不存在于b的元素移除，即a和b的交集
+//
+// 同时还会移除重复元素
+func Intersect[T comparable](arg1 []T, arg2 []T) []T {
+	return pkg0.Intersect(arg1, arg2...)
+}
+
+// RemoveElementsInplace 从切片中移除指定元素
+func RemoveElementsInplace[T comparable](arg1 []T, arg2 []T) []T {
+	return pkg0.RemoveElementsInplace(arg1, arg2...)
+}
+
+// RemoveElements 从切片中移除指定元素
+func RemoveElements[T comparable](arg1 []T, arg2 []T) []T {
+	return pkg0.RemoveElements(arg1, arg2...)
+}
+
+// FilterFunc 根据提供的过滤函数过滤切片中的元素
+func FilterFunc[T any](arg1 []T, arg2 func(T) bool) []T {
+	return pkg0.FilterFunc(arg1, arg2)
+}
+
+// FilterFuncInplace 根据提供的过滤函数过滤切片中的元素
+//
+// # 修改原切片
+func FilterFuncInplace[T any](arg1 []T, arg2 func(T) bool) []T {
+	return pkg0.FilterFuncInplace(arg1, arg2)
+}
+
+/* -------------------- ./internal/types/collection/remove.go --------------------- */
+
+// 没有公开符号
+
+/* ---------------------- ./internal/types/collection/zip.go ---------------------- */
+
+// 没有公开符号
+
+/* ------------------- ./internal/types/filter/convert_byte.go -------------------- */
+
+// 没有公开符号
+
+/* ------------------ ./internal/types/filter/convert_string.go ------------------- */
+
+// 没有公开符号
+
+/* ------------------- ./internal/types/filter/filter_prefix.go ------------------- */
+
+// 没有公开符号
+
+/* ---------------------- ./internal/types/filter/ifaces.go ----------------------- */
+
+// 没有公开符号
 
 /* ------------------ ./internal/types/iterator/error_handler.go ------------------ */
 
 // 错误回调，如果返回 true，则继续迭代，返回 false，则停止迭代
-type ErrorHandler = pkg2.ErrorHandler
-type Yield[T any] = pkg2.Yield[T]
-type IterFuncErr[T any] = pkg2.IterFuncErr[T]
-type Yield2[T1 any, T2 any] = pkg2.Yield2[T1, T2]
-type IterFuncErr2[T1 any, T2 any] = pkg2.IterFuncErr2[T1, T2]
+type ErrorHandler = pkg1.ErrorHandler
+type Yield[T any] = pkg1.Yield[T]
+type IterFuncErr[T any] = pkg1.IterFuncErr[T]
+type Yield2[T1 any, T2 any] = pkg1.Yield2[T1, T2]
+type IterFuncErr2[T1 any, T2 any] = pkg1.IterFuncErr2[T1, T2]
 
 // CreateIterator 创建一个迭代器，遇到错误时调用error_handler处理
 //
 // 默认的error_handler会直接停止迭代，忽略发生的错误
-func CreateIterator[T any](arg1 pkg2.IterFuncErr[T], arg2 pkg2.ErrorHandler) pkg3.Seq[T] {
-	return pkg2.CreateIterator(arg1, arg2)
+func CreateIterator[T any](arg1 pkg1.IterFuncErr[T], arg2 pkg1.ErrorHandler) pkg2.Seq[T] {
+	return pkg1.CreateIterator(arg1, arg2)
 }
 
-func CreateIterator2[T1 any, T2 any](arg1 pkg2.IterFuncErr2[T1, T2], arg2 pkg2.ErrorHandler) pkg3.Seq2[T1, T2] {
-	return pkg2.CreateIterator2(arg1, arg2)
+func CreateIterator2[T1 any, T2 any](arg1 pkg1.IterFuncErr2[T1, T2], arg2 pkg1.ErrorHandler) pkg2.Seq2[T1, T2] {
+	return pkg1.CreateIterator2(arg1, arg2)
 }
 
-type ErrorHolder = pkg2.ErrorHolder
+type ErrorHolder = pkg1.ErrorHolder
 
 // 遇到第一个错误时停止，记录此错误
-func RecordFirstErrorBreak() (pkg2.ErrorHandler, *pkg2.ErrorHolder) {
-	return pkg2.RecordFirstErrorBreak()
+func RecordFirstErrorBreak() (pkg1.ErrorHandler, *pkg1.ErrorHolder) {
+	return pkg1.RecordFirstErrorBreak()
 }
 
 // 迭代器会继续迭代，只记录第一个遇到的错误
-func RecordFirstErrorContinue() (pkg2.ErrorHandler, *pkg2.ErrorHolder) {
-	return pkg2.RecordFirstErrorContinue()
+func RecordFirstErrorContinue() (pkg1.ErrorHandler, *pkg1.ErrorHolder) {
+	return pkg1.RecordFirstErrorContinue()
 }
 
 // 迭代器会继续迭代，记录最后一个遇到的错误
-func RecordLastErrorContinue() (pkg2.ErrorHandler, *pkg2.ErrorHolder) {
-	return pkg2.RecordLastErrorContinue()
+func RecordLastErrorContinue() (pkg1.ErrorHandler, *pkg1.ErrorHolder) {
+	return pkg1.RecordLastErrorContinue()
 }
 
-type ErrorsHolder = pkg2.ErrorsHolder
+type ErrorsHolder = pkg1.ErrorsHolder
 
 // 一直运行，并Join所有的错误
-func RecordAllErrorsContinue() (pkg2.ErrorHandler, *pkg2.ErrorsHolder) {
-	return pkg2.RecordAllErrorsContinue()
+func RecordAllErrorsContinue() (pkg1.ErrorHandler, *pkg1.ErrorsHolder) {
+	return pkg1.RecordAllErrorsContinue()
 }
 
 /* ------------------- ./internal/types/iterator/sorted_map.go -------------------- */
 
 // SortedMap 返回一个按key升序排序的迭代器
-func SortedMap[K pkg4.Ordered, V any](arg1 map[K]V) pkg3.Seq2[K, V] {
-	return pkg2.SortedMap(arg1)
+func SortedMap[K pkg3.Ordered, V any](arg1 map[K]V) pkg2.Seq2[K, V] {
+	return pkg1.SortedMap(arg1)
 }
 
 /* ----------------------- ./internal/types/numbers/uid.go ------------------------ */
 
 // 从1开始自增
 func GetId() uint64 {
-	return pkg5.GetId()
+	return pkg4.GetId()
 }
+
+/* ----------------- ./internal/types/serialize/config_regexp.go ------------------ */
+
+// Regexp 是一个包装了 regexp.Regexp 的结构体，用于从配置文件中读取正则表达式
+type Regexp = pkg5.Regexp
 
 /* ---------------------- ./internal/types/sets/array_set.go ---------------------- */
 
@@ -96,35 +172,3 @@ type Set[T comparable] = pkg6.Set[T]
 
 // SharedSet 线程安全的 [Set]
 type SharedSet[T comparable] = pkg6.SharedSet[T]
-
-/* ----------------------- ./internal/types/slices/fill.go ------------------------ */
-
-// Fill 填充切片
-func Fill[E any](arg1 []E, arg2 E) {
-	pkg7.Fill(arg1, arg2)
-}
-
-/* ---------------------- ./internal/types/slices/filter.go ----------------------- */
-
-// MapOf 生成一个map，key为keys中的元素，value为value
-func MapOf[K comparable, V any](arg1 []K, arg2 V) map[K]V {
-	return pkg7.MapOf(arg1, arg2)
-}
-
-// EmptyMapOf 生成一个map，key为keys中的元素，value为struct{}{}
-func EmptyMapOf[K comparable](arg1 []K) map[K]struct{} {
-	return pkg7.EmptyMapOf(arg1)
-}
-
-// IntersectInplace 将a中不存在于b的元素移除，即a和b的交集
-//
-// # 修改a的内容
-//
-// 重复元素会被移除
-func IntersectInplace[T comparable](arg1 *[]T, arg2 []T) {
-	pkg7.IntersectInplace(arg1, arg2)
-}
-
-/* ---------------------- ./internal/types/slices/remove.go ----------------------- */
-
-// 没有公开符号

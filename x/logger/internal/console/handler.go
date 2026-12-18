@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/gongt/go/internal/myenv"
+	"github.com/gongt/go/internal/string/colors"
 	"github.com/gongt/go/x/logger/internal/shared"
 	"github.com/gongt/go/x/system/terminal"
 )
@@ -40,24 +41,34 @@ func (h *Handler) Handle(_ context.Context, record slog.Record) error {
 		if message, ok := shared.Special(record); ok {
 			return h.write([]byte(message.Console()))
 		}
-		return h.write([]byte(record.Message))
+		return h.write([]byte(shared.FileRecord(record).Message))
 	}
-	record = shared.RebuildRecord(record, true)
+	record, message := shared.RebuildRecord(record)
+	switch value := message.(type) {
+	case colors.FormatterRecord:
+		params := append([]any(nil), value.Params()...)
+		for i, param := range params {
+			if colored, ok := param.(colors.ColorString); ok {
+				if myenv.NO_COLOR {
+					params[i] = colored.Monochrome()
+				} else {
+					params[i] = colored.Colorful()
+				}
+			}
+		}
+		record.Message = fmt.Sprintf(value.Format(), params...)
+	case colors.ColorString:
+		if myenv.NO_COLOR {
+			record.Message = value.Monochrome()
+		} else {
+			record.Message = value.Colorful()
+		}
+	case fmt.Stringer:
+		record.Message = value.String()
+	}
 	var line strings.Builder
-	if h.state.Tag != "" {
-		line.WriteByte('[')
-		line.WriteString(h.state.Tag)
-		line.WriteByte(']')
-	}
-	line.WriteByte('[')
 
-	if myenv.ENABLE_ESCAPE {
-		frame, _ := runtime.CallersFrames([]uintptr{record.PC}).Next()
-		line.WriteString(terminal.HyperfileText(shared.LevelName(record.Level), frame.File, frame.Line))
-	} else {
-		line.WriteString(shared.LevelName(record.Level))
-	}
-	line.WriteString("] ")
+	h.render_prefix(&line, record)
 	line.WriteString(record.Message)
 
 	var attrs []consoleAttr
@@ -66,11 +77,41 @@ func (h *Handler) Handle(_ context.Context, record slog.Record) error {
 		attrs = append(attrs, consoleAttr{attr: attr, groups: h.groups})
 		return true
 	})
+	// var stackTracer stacktrace.StackTrace
 	for _, entry := range attrs {
 		appendConsoleValue(&line, entry.groups, entry.attr)
+
+		// if entry.attr.Key == "err" || entry.attr.Key == "error" {
+		// 	if err, ok := entry.attr.Value.Any().(stacktrace.StackTrace); ok {
+		// 		stackTracer = err
+		// 	}
+		// }
 	}
 	line.WriteByte('\n')
+
+	// 检查如果debug级别启用，则输出stack
+	// if h.Enabled(nil, slog.LevelDebug) {
+	// line.WriteString(stackTracer.String())
+	// }
+
 	return h.write([]byte(line.String()))
+}
+
+func (h *Handler) render_prefix(sb *strings.Builder, record slog.Record) {
+	if h.state.Tag != "" {
+		sb.WriteByte('[')
+		sb.WriteString(h.state.Tag)
+		sb.WriteByte(']')
+	}
+	sb.WriteByte('[')
+
+	if myenv.ENABLE_ESCAPE {
+		frame, _ := runtime.CallersFrames([]uintptr{record.PC}).Next()
+		sb.WriteString(terminal.HyperfileText(shared.LevelName(record.Level), frame.File, frame.Line))
+	} else {
+		sb.WriteString(shared.LevelName(record.Level))
+	}
+	sb.WriteString("] ")
 }
 
 func (h *Handler) WithAttrs(attrs []slog.Attr) slog.Handler {

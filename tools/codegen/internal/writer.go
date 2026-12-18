@@ -10,7 +10,7 @@ import (
 	"github.com/gongt/go/x/ifaces"
 	"github.com/gongt/go/x/logger"
 	"github.com/gongt/go/x/sourcecode"
-	"github.com/gongt/go/x/system/fpath"
+	fpath "github.com/gongt/go/x/system/path"
 	"github.com/gongt/go/x/system/terminal"
 )
 

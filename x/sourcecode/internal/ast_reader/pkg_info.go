@@ -16,6 +16,10 @@ func NewPackageInfo(pkg *packages.Package) *PackageInfo {
 	}
 }
 
+func (p *PackageInfo) Raw() *packages.Package {
+	return p.pkg
+}
+
 // 包名（package xxx）
 func (p *PackageInfo) Name() string {
 	return p.pkg.Name

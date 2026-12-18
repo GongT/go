@@ -14,8 +14,9 @@ import (
 
 	"github.com/gongt/go/x/errors"
 	"github.com/gongt/go/x/sourcecode/internal/shared"
-	"github.com/gongt/go/x/system/fpath"
+	fpath "github.com/gongt/go/x/system/path"
 	"github.com/hashicorp/go-set/v3"
+	"golang.org/x/tools/go/packages"
 )
 
 // ReadPackageDecl 读取指定文件中含有的“package xxx”声明，返回包名。
@@ -23,7 +24,7 @@ import (
 // 如果文件不存在，返回错误。
 // 如果有语法错误等问题导致无法解析，返回空字符串而非错误。
 //
-// 注意此调用不应用任何过滤参数
+// 注意此调用不应用任何过滤参数，指定的路径也不一定属于当前包
 func (d *PackageReader) ReadPackageDecl[T fpath.FileLike](file T) (string, error) {
 	fSet := token.NewFileSet()
 	full := d.dir.Join(file)
@@ -38,7 +39,29 @@ func (d *PackageReader) ReadPackageDecl[T fpath.FileLike](file T) (string, error
 	return astFile.Name.Name, nil
 }
 
-// 遍历指定目录下的所有Go文件，收集它们的包名，返回列表。
+// ReadImports 遍历当前目录，读取所有文件中全部import
+func (d *PackageReader) ReadImports() ([]string, error) {
+	pkgs, _, err := d.callLoad(packages.NeedImports)
+	if err != nil {
+		return nil, err
+	}
+
+	set := map[string]bool{}
+	for pkg := range packages.Postorder(pkgs) {
+		for importPath := range pkg.Imports {
+			set[importPath] = true
+		}
+	}
+
+	var imports []string
+	for importPath := range set {
+		imports = append(imports, importPath)
+	}
+
+	return imports, nil
+}
+
+// 遍历当前目录下的所有Go文件，收集它们的包名，返回列表。
 //   - 不递归
 //   - 不执行BuildFlags过滤
 //
@@ -90,7 +113,7 @@ func (d *PackageReader) DetectPackageNames() ([]string, error) {
 	s := results.Slice()
 	if len(s) == 0 {
 		return []string{
-			shared.NormalizePackageName(iPath.Base().Name),
+			shared.NormalizePackageName(iPath.Base().Name()),
 		}, nil
 	}
 

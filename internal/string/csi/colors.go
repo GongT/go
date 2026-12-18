@@ -1,9 +1,9 @@
 package CSI
 
-// Deprecated: 已重写
+// 
 type CI = St
 
-// Deprecated: 已重写
+// 索引颜色代码
 const (
 	/* 深色 */
 

@@ -99,7 +99,7 @@ requestLog.With("request_id", "abc").WithGroup("http").Info(
 )
 ```
 
-控制台输出格式为 `[tag][LEVEL] message key=value`；空标签时省略标签部分。TTY 且终端颜色可用时，`ColorString` 消息可以保留颜色；文件输出始终保存单色值。普通文件输出使用 JSON Lines，`time` 是 Unix 秒时间戳（整数），并附带级别和调用源；非空标签写入顶层 `tag` 字段。与标准 slog 一样，用户属性使用相同键时可能产生重复 JSON 键。顶层用户属性中同名的时间值也会转换为 Unix 秒，分组内的时间属性不受影响。
+控制台输出格式为 `[tag][LEVEL] message key=value`；空标签时省略标签部分。终端颜色可用时，`ColorString` 消息可以保留颜色；文件输出始终保存单色值。颜色值作为结构化属性时，通过 `slog.LogValuer` 输出纯文本。普通文件输出使用 JSON Lines，`time` 是 Unix 秒时间戳（整数），并附带级别和调用源；非空标签写入顶层 `tag` 字段。与标准 slog 一样，用户属性使用相同键时可能产生重复 JSON 键。顶层用户属性中同名的时间值也会转换为 Unix 秒，分组内的时间属性不受影响。
 
 普通日志的标签过滤只作用于控制台，详细文件只受文件级别控制；`Special` 的控制台和文件输出都受标签过滤。`DEBUG` 是逗号分隔的通配规则，支持 `path.Match` 的 `*`、`?` 和字符组语法。`ApplyTags(value)` 可在运行时替换整组规则，`AppliedTags()` 返回当前值，`IsEnabled(tag)` 检查指定标签。
 
@@ -141,7 +141,7 @@ func clearScreen(requestLog *logger.Logger) error {
 }
 ```
 
-有效 JSON 会嵌入特殊记录；无效 JSON 会作为普通字符串保存。文件记录包含标签和调用源，不包含时间字段。特殊消息通过普通 handler 分发；也可使用 `Log` 或标准 `slog.Log` 传入 `LevelSpecial` 和字符串，此时字符串原样写入控制台，并作为文件消息（空字符串不写文件）；附加属性会被忽略。本包的 `Log`/`LogE` 也接受 `SpecialMessage`，分别使用其控制台和文件内容。
+有效 JSON 会嵌入特殊记录的 `msg` 字段；无效 JSON 会作为普通字符串保存。文件记录包含标签和调用源，不包含时间字段。特殊消息通过普通 handler 分发；也可使用 `Log` 或标准 `slog.Log` 传入 `LevelSpecial` 和字符串，此时字符串原样写入控制台，并作为文件消息（空字符串不写文件）；附加属性会被忽略。本包的 `Log`/`LogE` 也接受 `SpecialMessage`，分别使用其控制台和文件内容。
 
 ## 错误和关闭
 
@@ -152,7 +152,7 @@ func clearScreen(requestLog *logger.Logger) error {
 - `github.com/gongt/go/x/types[/*]`
 - `github.com/gongt/go/x/system/terminal`
 - `github.com/gongt/go/x/errors[/*]`
-- `github.com/gongt/go/x/system/fpath`
+- `github.com/gongt/go/x/system/path`
 - `github.com/gongt/go/x/system/fsys`
 - `github.com/gongt/go/internal/myenv`
 

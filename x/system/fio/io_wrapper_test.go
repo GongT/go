@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/gongt/go/internal/myenv/mytest"
-	"github.com/gongt/go/x/system/fpath"
 	"github.com/gongt/go/x/system/fsys"
+	fpath "github.com/gongt/go/x/system/path"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	"github.com/gongt/go/internal/assertion"
-	"github.com/gongt/go/internal/std/stacktrace"
+	stacktrace "github.com/gongt/go/internal/std/stacktrace"
 	"github.com/gongt/go/x/errors/internal/helpers"
 	"github.com/gongt/go/x/ifaces/ifaces_stream"
 )

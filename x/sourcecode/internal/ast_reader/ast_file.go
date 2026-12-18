@@ -55,7 +55,7 @@ func (f *FileInfo) Position(pos token.Pos) token.Position {
 	return f.fSet.Position(pos)
 }
 
-func (f *FileInfo) FormatPosition(pos token.Pos, ) string {
+func (f *FileInfo) FormatPosition(pos token.Pos) string {
 	return fmt.Sprintf("%s:%d:%d", f.Filename, f.fSet.Position(pos).Line, f.fSet.Position(pos).Column)
 }
 
@@ -75,4 +75,16 @@ func (f *FileInfo) Lines() iter.Seq2[int, string] {
 			lastOffset = line_start
 		}
 	}
+}
+
+func (f *FileInfo) ImportPaths() []string {
+	imports := make([]string, 0, len(f.Imports))
+	for _, imp := range f.Imports {
+		if imp.Path != nil {
+			// Value 是带引号的
+			importPath := imp.Path.Value[1 : len(imp.Path.Value)-1] // 去掉引号
+			imports = append(imports, importPath)
+		}
+	}
+	return imports
 }

@@ -8,7 +8,7 @@ import (
 	"os"
 
 	"github.com/gongt/go/x/errors"
-	"github.com/gongt/go/x/system/fpath"
+	"github.com/gongt/go/x/system/path"
 )
 
 func appendHashField(dst, field []byte) []byte {

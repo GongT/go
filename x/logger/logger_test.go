@@ -14,7 +14,7 @@ import (
 	"testing"
 
 	"github.com/gongt/go/internal/myenv/mytest"
-	"github.com/gongt/go/x/system/fpath"
+	fpath "github.com/gongt/go/x/system/path"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -91,11 +91,8 @@ func TestPublicLoggerAPI(t *testing.T) {
 		require.NoError(t, json.Unmarshal([]byte(line), &record))
 		message, _ := record["msg"].(string)
 		if message == "" && record["level"] == "SPECIAL" {
-			if record["message"] == "标准特殊消息" {
-				message = "标准特殊消息"
-			} else {
-				message = "特殊接口"
-			}
+			assert.Equal(t, map[string]any{"event": "clear"}, record["msg"])
+			message = "特殊接口"
 		}
 		switch message {
 		case "包级消息", "上下文消息", "格式化42", "属性消息", "子日志消息", "特殊接口", "标准特殊消息":

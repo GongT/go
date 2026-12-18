@@ -3,7 +3,7 @@ package errfmt
 import (
 	"fmt"
 
-	"github.com/gongt/go/internal/std/stacktrace"
+	stacktrace "github.com/gongt/go/internal/std/stacktrace"
 	"github.com/gongt/go/x/errors/internal/helpers"
 )
 

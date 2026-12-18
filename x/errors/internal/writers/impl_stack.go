@@ -1,8 +1,6 @@
 package writers
 
-import (
-	"github.com/gongt/go/internal/std/stacktrace"
-)
+import "github.com/gongt/go/internal/std/stacktrace"
 
 type StackTraceEditor interface {
 	stacktrace.StackTrace

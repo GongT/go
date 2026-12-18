@@ -15,7 +15,7 @@ import (
 	"github.com/gongt/go/x/errors/errfmt"
 	"github.com/gongt/go/x/logger"
 	sourcecode "github.com/gongt/go/x/sourcecode"
-	"github.com/gongt/go/x/system/fpath"
+	fpath "github.com/gongt/go/x/system/path"
 )
 
 func ParseFiles(env codegen.GeneratorEnvironment, dirPath *fpath.IPath) (sourcecode.GoFileBuffer, error) {

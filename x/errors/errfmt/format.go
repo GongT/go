@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	"github.com/goforj/godump"
-	"github.com/gongt/go/internal/std/stacktrace"
+	stacktrace "github.com/gongt/go/internal/std/stacktrace"
 	CSI "github.com/gongt/go/internal/string/csi"
 	"github.com/gongt/go/internal/string/sbuild"
 	"github.com/gongt/go/x/errors"

@@ -21,8 +21,8 @@ import (
 	consolehandler "github.com/gongt/go/x/logger/internal/console"
 	filehandler "github.com/gongt/go/x/logger/internal/file"
 	"github.com/gongt/go/x/logger/internal/shared"
-	"github.com/gongt/go/x/system/fpath"
 	"github.com/gongt/go/x/system/fsys"
+	fpath "github.com/gongt/go/x/system/path"
 )
 
 // trackedFile 保存运行时负责关闭的日志文件及其路径。

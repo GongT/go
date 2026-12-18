@@ -10,7 +10,7 @@ import (
 	"strings"
 
 	"github.com/gongt/go/x/errors"
-	"github.com/gongt/go/x/system/fpath"
+	"github.com/gongt/go/x/system/path"
 	"github.com/gongt/go/x/system/fsys"
 )
 

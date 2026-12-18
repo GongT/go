@@ -3,7 +3,6 @@ package codegen
 import (
 	"os"
 	"testing"
-	"unsafe"
 
 	"github.com/gongt/go/internal/myenv"
 	"github.com/gongt/go/tools/codegen/internal"
@@ -11,8 +10,8 @@ import (
 	"github.com/gongt/go/x/ifaces"
 	"github.com/gongt/go/x/logger"
 	"github.com/gongt/go/x/sourcecode"
-	"github.com/gongt/go/x/system/fpath"
 	"github.com/gongt/go/x/system/fsys"
+	fpath "github.com/gongt/go/x/system/path"
 	"github.com/jessevdk/go-flags"
 )
 
@@ -68,7 +67,7 @@ func TestingEnvironment(t *testing.T) GeneratorEnvironment {
 func CreateEnvironment(myName string, magic string) (GeneratorEnvironment, error) {
 	var ret = &generatorEnvironment{
 		GeneratorFullName: myName,
-		magicBytes:        unsafe.Slice(unsafe.StringData(magic), len(magic)),
+		magicBytes:        []byte(magic),
 	}
 
 	cwd, err := os.Getwd()
@@ -210,7 +209,7 @@ func (env *generatorEnvironment) NewOutput[T fpath.PathLike](ipath T, content if
 			errs = append(errs, err)
 		} else {
 			rdr.IgnoreFile = func(fullPath fpath.IPath) bool {
-				return fullPath.Base().Name == path.Base().Name
+				return fullPath.Base().Name() == path.Base().Name()
 			}
 
 			if name, err := rdr.DetectPackageName(); err != nil {

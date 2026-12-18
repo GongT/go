@@ -4,12 +4,9 @@ import (
 	"go/parser"
 
 	"github.com/gongt/go/x/sourcecode/internal/ast_reader"
-	"github.com/gongt/go/x/sourcecode/internal/go_mod"
 	"github.com/gongt/go/x/sourcecode/internal/package_reader"
-	"github.com/gongt/go/x/system/fpath"
+	fpath "github.com/gongt/go/x/system/path"
 )
-
-// package_reader -----------------------------
 
 type Mode = parser.Mode
 type PackageReader = *package_reader.PackageReader
@@ -23,22 +20,21 @@ func NewPackageReader[T fpath.PathLike](dirPath T) (PackageReader, error) {
 	return r, nil
 }
 
+// Deprecated: 不应该再分开用
 func ReuseGoMod(rdr PackageReader, modFile GoModFile) {
 	package_reader.ReuseGoMod(rdr, modFile)
 }
 
-// go mod -------------------------------------
-
-type GoModFile = *go_mod.GoModFile
+type GoModFile = *package_reader.GoModFile
 
 // FindGoMod 在指定路径及其父目录中查找 go.mod 文件并返回 GoModFile 实例。
 func FindGoMod[T fpath.PathLike](fromPath T) (GoModFile, error) {
-	return go_mod.FindGoMod(fromPath)
+	return package_reader.FindGoMod(fromPath)
 }
 
 // OpenGoMod 打开指定路径的 go.mod 文件并返回 GoModFile 实例。
 func OpenGoMod[T fpath.PathLike](goModFile T) GoModFile {
-	return go_mod.OpenGoMod(goModFile)
+	return package_reader.OpenGoMod(goModFile)
 }
 
 // utils --------------------------------------

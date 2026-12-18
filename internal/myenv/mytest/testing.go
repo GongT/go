@@ -12,7 +12,7 @@ import (
 
 	"github.com/goforj/godump"
 	"github.com/gongt/go/internal/myenv"
-	"github.com/gongt/go/internal/std/stacktrace"
+	stacktrace "github.com/gongt/go/internal/std/stacktrace"
 	"github.com/gongt/go/x/ifaces"
 	"github.com/gongt/go/x/ifaces/ifaces_stream"
 )

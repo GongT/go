@@ -1,11 +1,15 @@
 package colors
 
 import (
+	"bytes"
+	"encoding/json"
 	"fmt"
+	"log/slog"
 	"testing"
 
 	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestColorString(t *testing.T) {
@@ -55,6 +59,25 @@ func TestColorMessageRejectsUnsupportedPart(t *testing.T) {
 	assert.Panics(t, func() {
 		message.Append(42)
 	})
+}
+
+func TestSlogColorValues(t *testing.T) {
+	defer mytest.StartTesting(t)()
+
+	// 标准 slog 对各类彩色值序列化为无控制序列的字符串。
+	style := &Style{}
+	style.Add(StBold)
+	colored := S("值", style)
+	raw := Raw("\x1b[1m", "原始", "\x1b[22m")
+	var output bytes.Buffer
+	logger := slog.New(slog.NewJSONHandler(&output, nil))
+	logger.Info("消息", "string", colored, "format", Fmt("值=%s", colored), "message", Message("前", colored), "raw", &raw)
+	var record map[string]any
+	require.NoError(t, json.Unmarshal(bytes.TrimSpace(output.Bytes()), &record))
+	assert.Equal(t, "值", record["string"])
+	assert.Equal(t, "值=值", record["format"])
+	assert.Equal(t, "前值", record["message"])
+	assert.Equal(t, "原始", record["raw"])
 }
 
 type stringer string

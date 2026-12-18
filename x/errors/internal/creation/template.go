@@ -1,6 +1,7 @@
 package creation
 
 import (
+	"errors"
 	"fmt"
 )
 
@@ -35,6 +36,9 @@ func (t *ErrorTemplate) Extend(e error, args ...any) Error {
 func (t *ErrorTemplate) ExtendSkip(add int, e error, args ...any) Error {
 	if e == nil {
 		return nil
+	}
+	if errors.Is(e, t) {
+		return ConvertSkip(1+add, e) // 实际e几乎一定是Error，但以防万一
 	}
 	msg := fmt.Sprintf(t.message, args...)
 	err := ExtendSkip(add+1, e, msg)
