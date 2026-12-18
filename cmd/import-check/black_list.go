@@ -103,20 +103,19 @@ func runBlackList(inputDir *fpath.IPath, options *BlackListCommand) []error {
 		}
 	}
 
-	fmt.Printf("\n[Summary] ")
 	if overall.Size() == 0 {
-		fmt.Printf("恭喜，未使用任何黑名单或未在白名单中的包\n")
+		fmt.Printf("[Summary] 恭喜，未使用任何黑名单或未在白名单中的包\n")
 		return nil
 	}
 
 	simplifyImportTree(overall)
 
-	fmt.Printf("禁止的包: %d 个\n", overall.Size())
+	logger.Error(fmt.Sprintf("[Summary] 禁止的包: %d 个", overall.Size()))
 
 	s := overall.Slice()
 	slices.Sort(s)
 	for _, rid := range s {
-		fmt.Printf("  - %s\n", rid)
+		logger.Warn(fmt.Sprintf("  - %s", rid))
 	}
 	return errs
 }

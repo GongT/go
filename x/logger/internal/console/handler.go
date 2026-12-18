@@ -107,7 +107,12 @@ func (h *Handler) render_prefix(sb *strings.Builder, record slog.Record) {
 
 	if myenv.ENABLE_ESCAPE {
 		frame, _ := runtime.CallersFrames([]uintptr{record.PC}).Next()
-		sb.WriteString(terminal.HyperfileText(shared.LevelName(record.Level), frame.File, frame.Line))
+		name := shared.LevelName(record.Level)
+		c := shared.LevelColor(record.Level)
+		if c != nil {
+			name = c.Wrap(name)
+		}
+		sb.WriteString(terminal.HyperfileText(name, frame.File, frame.Line))
 	} else {
 		sb.WriteString(shared.LevelName(record.Level))
 	}

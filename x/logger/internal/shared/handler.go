@@ -129,3 +129,20 @@ func LevelName(level slog.Level) string {
 		return fmt.Sprintf("LEVEL(%d)", level)
 	}
 }
+
+func LevelColor(level slog.Level) *colors.Style {
+	switch level {
+	case LevelTrace:
+		return colors.Fore(colors.RGB(50, 50, 50))
+	case slog.LevelDebug:
+		return colors.Fore(colors.RGB(125, 125, 125))
+	case slog.LevelInfo:
+		return nil
+	case slog.LevelWarn:
+		return colors.Fore(colors.RGB(170, 170, 0))
+	case slog.LevelError:
+		return colors.Fore(colors.RGB(255, 0, 0), colors.StBold)
+	default:
+		return colors.Fore(colors.RGB(200, 0, 200))
+	}
+}
