@@ -5,6 +5,7 @@ import (
 	"go/parser"
 	"go/token"
 	"iter"
+	"strings"
 
 	"github.com/goforj/godump"
 	"github.com/gongt/go/x/errors"
@@ -104,11 +105,21 @@ func (p *PackageReader) callAstLoad(mode packages.LoadMode) ([]*packages.Package
 
 	result := make(map[string]ast_reader.FileInfo)
 	for _, pkg := range pkgs {
-		if len(pkg.Errors) > 0 {
-			logger.Errorf("包%s解析失败:", pkg.ID)
+		if len(pkg.Errors) > 1 {
+			logger.Errorf("解析失败:")
 			for index, suberr := range pkg.Errors {
 				logger.Errorf("  - %d: %#v", index, suberr)
 			}
+		} else if len(pkg.Errors) == 1 {
+			e := pkg.Errors[0]
+
+			if e.Kind == packages.ListError && e.Pos == "" {
+				if strings.Contains(e.Msg, "no Go files") {
+					continue
+				}
+			}
+
+			logger.Errorf("解析失败: %#v", e)
 		}
 		if pkg.Module != nil {
 			if pkg.Module.Error != nil {

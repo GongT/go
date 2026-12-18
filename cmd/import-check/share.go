@@ -1,14 +1,11 @@
 package main
 
-import "github.com/gongt/go/internal/myenv"
-
 type listFilter struct {
 	prefix string
 }
 
-func ListFilter() *listFilter {
-	packageRoot := myenv.Must1(rootGoMod.GetModuleName())
-	return &listFilter{prefix: packageRoot}
+func ListFilter(moduleName string) *listFilter {
+	return &listFilter{prefix: moduleName}
 }
 
 func (f *listFilter) Match(importPath string) bool {

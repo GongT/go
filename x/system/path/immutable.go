@@ -19,7 +19,7 @@ func INew(p string) *IPath {
 // Deprecated: 应使用Raw()
 //
 // See: [Path.String]
-func (ip *IPath) String() string {
+func (ip IPath) String() string {
 	return ip.value.String()
 }
 

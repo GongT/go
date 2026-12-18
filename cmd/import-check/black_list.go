@@ -2,11 +2,12 @@ package main
 
 import (
 	"fmt"
+	"path/filepath"
 	"slices"
 	"strings"
 
 	"github.com/gongt/go/internal/myenv"
-	"github.com/gongt/go/x/errors"
+	"github.com/gongt/go/x/lifecycle/app/quit"
 	"github.com/gongt/go/x/logger"
 	"github.com/gongt/go/x/sourcecode"
 	sc "github.com/gongt/go/x/sourcecode"
@@ -20,19 +21,19 @@ type modNames struct {
 	Deny  []string `long:"deny" description:"不允许导入的路径"`
 }
 
-type BlackListCommand struct {
+type ListConfig struct {
 	List      modNames
 	Recursive bool `long:"recursive" short:"R" description:"是否递归子目录"`
 }
 
-type CheckCommand struct {
-	Recursive bool `long:"recursive" short:"R" description:"是否递归子目录"`
+type BlackListCommand struct {
+	*WithInput
+	ListConfig
 }
 
-var ErrUnwantPackage = errors.NewTemplate("使用了不允许的包: %s")
+func runBlackList(inputDir *fpath.IPath, options *ListConfig) (errs []BlackListUse, summary *BlackListSummary) {
+	rootGoMod := myenv.Must1(PrepareModFile(inputDir.Raw()))
 
-func runBlackList(inputDir *fpath.IPath, options *BlackListCommand) []error {
-	errs := []error{}
 	overall := set.New[string](100)
 
 	reader := myenv.Must1(sc.NewPackageReader(inputDir))
@@ -74,19 +75,19 @@ func runBlackList(inputDir *fpath.IPath, options *BlackListCommand) []error {
 		return true
 	}
 
-	workSingleFile := func(fp string, file sourcecode.FileInfo) error {
+	workSingleFile := func(fp string, file sourcecode.FileInfo) []string {
 		importPaths := file.ImportPaths()
 		logger.Debug("文件", "file", fp)
 
-		errs := []error{}
+		errs := []string{}
 		for _, importPath := range importPaths {
 			if workSingleImport(importPath) {
-				errs = append(errs, ErrUnwantPackage.New(importPath).WithDetails("import", importPath, "file", fp))
+				errs = append(errs, importPath)
 			}
 		}
 
 		if len(errs) > 0 {
-			return errors.JoinExtend(fmt.Sprintf("文件 %s 存在不允许的导入", fp), errs...)
+			return errs
 		}
 		return nil
 	}
@@ -97,27 +98,24 @@ func runBlackList(inputDir *fpath.IPath, options *BlackListCommand) []error {
 	}
 	logger.Info(fmt.Sprintf("加载文件列表成功，共 %d 个文件", len(list)))
 	for fp, file := range list {
-		err := workSingleFile(fp, file)
-		if err != nil {
-			errs = append(errs, err)
+		imports := workSingleFile(fp, file)
+		if imports != nil {
+			errs = append(errs, BlackListUse{
+				SourceFile:  fpath.INew(fp),
+				ImportPaths: imports,
+			})
 		}
 	}
 
 	if overall.Size() == 0 {
-		fmt.Printf("[Summary] 恭喜，未使用任何黑名单或未在白名单中的包\n")
-		return nil
+		return
 	}
 
-	simplifyImportTree(overall)
-
-	logger.Error(fmt.Sprintf("[Summary] 禁止的包: %d 个", overall.Size()))
-
-	s := overall.Slice()
-	slices.Sort(s)
-	for _, rid := range s {
-		logger.Warn(fmt.Sprintf("  - %s", rid))
+	summary = &BlackListSummary{
+		UsedIds: overall.Copy(),
 	}
-	return errs
+
+	return
 }
 
 func relativeImportId(root string, s string) string {
@@ -128,7 +126,7 @@ func relativeImportId(root string, s string) string {
 
 func normalizeListArray(root string, list []string) []string {
 	if len(list) == 0 {
-		return nil
+		return list
 	}
 	r := make([]string, 0, len(list))
 	for _, v := range list {
@@ -178,5 +176,20 @@ func simplifyImportTree(list *set.Set[string]) {
 				list.Remove(other)
 			}
 		}
+	}
+}
+
+func ExecuteBlacklist(options *BlackListCommand) {
+	path := fpath.INew(filepath.Join(".", options.InputDir))
+	usages, _ := runBlackList(path, &options.ListConfig)
+	if len(usages) > 0 {
+		fmt.Println("以下文件使用了非预期的导入:")
+		for _, usage := range usages {
+			usage.PrintOutput()
+		}
+		quit.SetCode(1)
+	} else {
+		fmt.Println("恭喜，未使用任何黑名单或未在白名单中的包")
+		quit.SetCode(0)
 	}
 }

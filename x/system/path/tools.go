@@ -75,10 +75,12 @@ func MustRelative[T1 PathLike, T2 PathLike](what T1, container T2) string {
 }
 
 // ToCwdRelative 将what相对于当前工作目录的路径返回
+//
+// 如果无法获取当前工作目录，则原样返回输入路径
 func ToCwdRelative[T PathLike](p T) (string, error) {
 	cwd, err := os.Getwd()
 	if err != nil {
-		return "", PathErr.Extend(err)
+		return ToString(p), PathErr.Extend(err)
 	}
 	return ToRelative(p, cwd)
 }

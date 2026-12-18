@@ -1,6 +1,8 @@
 package myenv
 
-import "errors"
+import (
+	"errors"
+)
 
 // Must 如果 err 不为 nil，则触发 panic
 func Must(err error) {
@@ -27,5 +29,10 @@ func Must2[T1 any, T2 any](v1 T1, v2 T2, err error) (T1, T2) {
 
 // NotImplemented 表示该功能尚未实现，触发 panic
 func NotImplemented() {
-	panic(errors.New("not implemented"))
+	panic(errors.New("此功能未实现"))
+}
+
+// NotPossible 表示该情况不可能发生，触发 panic
+func NotPossible() {
+	panic(errors.New("不可能，绝对不可能！"))
 }

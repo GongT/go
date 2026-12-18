@@ -58,7 +58,7 @@ func (p *Path) replace(s string) {
 // Deprecated: 应使用Raw()，
 // 绝大多数情况下用户程序不需要规范化路径，
 // 反而会破坏符号链接
-func (p *Path) String() string {
+func (p Path) String() string {
 	p.NeedsNormalize()
 	return p.canonicalizeCache
 }

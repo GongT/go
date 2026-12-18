@@ -4,7 +4,6 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/gongt/go/internal/errfmt"
 	"github.com/gongt/go/internal/myenv/mytest"
 	"github.com/stretchr/testify/require"
 )
@@ -14,7 +13,7 @@ type SomeType struct {
 }
 
 func Test_Gc(t *testing.T) {
-	defer errfmt.Recover(t)
+	// defer errfmt.Recover(t)
 	defer mytest.StartTesting(t)()
 
 	var cleanupCalled bool

@@ -12,3 +12,4 @@ go.sum
 .vscode/local-history
 
 logs/
+**/__debug*

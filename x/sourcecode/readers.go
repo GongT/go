@@ -41,3 +41,9 @@ func OpenGoMod[T fpath.PathLike](goModFile T) GoModFile {
 
 type FileInfo = ast_reader.FileInfo
 type PackageInfo = ast_reader.PackageInfo
+
+type SingleAstFile = ast_reader.SingleAstFile
+
+func ParseSingleSyntax[T fpath.PathLike](file T) (SingleAstFile, error) {
+	return ast_reader.ParseSingleSyntax(file)
+}
